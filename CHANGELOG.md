@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/tmux-revamped/tmux-battery-revamped/compare/v3.0.0...v3.0.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([bb7d58b](https://github.com/tmux-revamped/tmux-battery-revamped/commit/bb7d58b481390fb8c245f1083b1d5d1d29f8aca7))
+
 # [3.0.0](https://github.com/tmux-revamped/tmux-battery-revamped/compare/v2.0.0...v3.0.0) (2026-11-20)
 
 
