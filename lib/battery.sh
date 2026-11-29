@@ -3,19 +3,19 @@
 [ -n "${BATTERY_REVAMPED_BATTERY_LOADED:-}" ] && return 0
 BATTERY_REVAMPED_BATTERY_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
-# shellcheck source=SCRIPTDIR/publish.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
 . "${REVAMPED_LIB}/publish.sh"
-# shellcheck source=SCRIPTDIR/ticker.sh
+# shellcheck source=SCRIPTDIR/../lib/ticker.sh
 . "${REVAMPED_LIB}/ticker.sh"
-# shellcheck source=SCRIPTDIR/notify.sh
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
 . "${REVAMPED_LIB}/notify.sh"
 
 battery_revamped_format() {
@@ -23,26 +23,18 @@ battery_revamped_format() {
 }
 
 battery_revamped_resolve() {
-  env | BATTERY_REVAMPED_ROWS="${BATTERY_REVAMPED_SETTINGS}" BATTERY_REVAMPED_VALUES="$1" awk -v live="${BATTERY_REVAMPED_LIVE}" '
+  battery_revamped_resolve_rows="${BATTERY_REVAMPED_SETTINGS}" battery_revamped_resolve_values="$1" awk -v live="${BATTERY_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["BATTERY_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["BATTERY_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["battery_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["battery_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["BATTERY_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "BATTERY_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) {
-        value[want[key]] = substr($0, at + 1)
-      }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -51,17 +43,16 @@ battery_revamped_resolve() {
 }
 
 battery_revamped_setting_rows() {
-  battery_revamped_setting_rows_format=$(battery_revamped_format)
-  battery_revamped_setting_rows_live=$(tmux display-message -p "${battery_revamped_setting_rows_format}" 2>/dev/null) || battery_revamped_setting_rows_live=""
+  battery_revamped_setting_rows_format=$(battery_revamped_format) || return
+  battery_revamped_setting_rows_live=$(revamped_tmux_fields "${battery_revamped_setting_rows_format}") || return
   battery_revamped_resolve "${battery_revamped_setting_rows_live}"
 }
 
 battery_revamped_load() {
-  battery_revamped_load_values=$(battery_revamped_setting_rows)
+  battery_revamped_load_values=$(battery_revamped_setting_rows) || return
   while IFS='	' read -r battery_revamped_load_name battery_revamped_load_value; do
-    IFS= read -r "BATTERY_REVAMPED_S_${battery_revamped_load_name}" <<EOF
-${battery_revamped_load_value}
-EOF
+    revamped_tmux_decode "${battery_revamped_load_value}" || return
+    eval "BATTERY_REVAMPED_S_${battery_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${battery_revamped_load_values}
 EOF
@@ -173,7 +164,7 @@ battery_revamped_bindings() {
 }
 
 battery_revamped_setting_name() {
-  battery_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  battery_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${BATTERY_REVAMPED_NAMES} " in
   *" ${battery_revamped_setting_name_raw} "*) printf '%s\n' "${battery_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -197,7 +188,7 @@ battery_revamped_job_quote() {
 }
 
 battery_revamped_carried() {
-  battery_revamped_carried_set=$(env | sed -n 's/^BATTERY_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  battery_revamped_carried_set=$(env | sed -n 's/^BATTERY_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${battery_revamped_carried_set}" ] || return 0
   printf '%s\n' "${battery_revamped_carried_set}" | BATTERY_REVAMPED_WANTED="${BATTERY_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["BATTERY_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -220,13 +211,13 @@ battery_revamped_carried() {
 
 battery_revamped_tools() {
   battery_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/battery-revamped"
-  BATTERY_REVAMPED_TOOL=$(battery_revamped_literal "${battery_revamped_tools_path}")
-  BATTERY_REVAMPED_JOB=$(battery_revamped_job_quote "${battery_revamped_tools_path}")
-  battery_revamped_tools_rows=$(battery_revamped_carried)
+  BATTERY_REVAMPED_TOOL=$(battery_revamped_literal "${battery_revamped_tools_path}") || return
+  BATTERY_REVAMPED_JOB=$(battery_revamped_job_quote "${battery_revamped_tools_path}") || return
+  battery_revamped_tools_rows=$(battery_revamped_carried) || return
   while IFS='	' read -r battery_revamped_tools_flag battery_revamped_tools_value; do
     [ -n "${battery_revamped_tools_flag}" ] || continue
-    BATTERY_REVAMPED_TOOL="${BATTERY_REVAMPED_TOOL} --${battery_revamped_tools_flag} $(battery_revamped_literal "${battery_revamped_tools_value}")"
-    BATTERY_REVAMPED_JOB="${BATTERY_REVAMPED_JOB} --${battery_revamped_tools_flag} $(battery_revamped_job_quote "${battery_revamped_tools_value}")"
+    BATTERY_REVAMPED_TOOL="${BATTERY_REVAMPED_TOOL} --${battery_revamped_tools_flag} $(battery_revamped_literal "${battery_revamped_tools_value}")" || return
+    BATTERY_REVAMPED_JOB="${BATTERY_REVAMPED_JOB} --${battery_revamped_tools_flag} $(battery_revamped_job_quote "${battery_revamped_tools_value}")" || return
   done <<EOF
 ${battery_revamped_tools_rows}
 EOF
@@ -299,7 +290,7 @@ battery_revamped_sys() {
 battery_revamped_assign() {
   while IFS='	' read -r battery_revamped_assign_name battery_revamped_assign_value; do
     [ -n "${battery_revamped_assign_name}" ] || continue
-    IFS= read -r "BATTERY_REVAMPED_R_${battery_revamped_assign_name}" <<EOF
+    IFS= read -r "BATTERY_REVAMPED_R_${battery_revamped_assign_name}" <<EOF || return
 ${battery_revamped_assign_value}
 EOF
   done <<EOF
@@ -319,7 +310,7 @@ battery_revamped_scan() {
 }
 
 battery_revamped_norm() {
-  battery_revamped_norm_text=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+  battery_revamped_norm_text=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]') || return
   case "${battery_revamped_norm_text}" in
   *"not charging"* | *"pending-charge"* | *"pending charge"* | *"pending-discharge"* | *"pending discharge"*) BATTERY_REVAMPED_F_status=attached ;;
   *discharging*) BATTERY_REVAMPED_F_status=discharging ;;
@@ -333,14 +324,14 @@ battery_revamped_acpi_read() {
   [ -z "${BATTERY_REVAMPED_ACPI_DONE}" ] || return 0
   BATTERY_REVAMPED_ACPI_DONE=1
   battery_revamped_acpi_read_text=$(acpi -b 2>/dev/null) || battery_revamped_acpi_read_text=""
-  battery_revamped_acpi_read_rows=$(battery_revamped_scan acpi "${battery_revamped_acpi_read_text}")
+  battery_revamped_acpi_read_rows=$(battery_revamped_scan acpi "${battery_revamped_acpi_read_text}") || return
   battery_revamped_assign "${battery_revamped_acpi_read_rows}"
 }
 
 battery_revamped_primary_pmset() {
   battery_revamped_primary_pmset_text=$(pmset -g batt 2>/dev/null) || battery_revamped_primary_pmset_text=""
-  battery_revamped_primary_pmset_rows=$(battery_revamped_scan pmset "${battery_revamped_primary_pmset_text}")
-  battery_revamped_assign "${battery_revamped_primary_pmset_rows}"
+  battery_revamped_primary_pmset_rows=$(battery_revamped_scan pmset "${battery_revamped_primary_pmset_text}") || return
+  battery_revamped_assign "${battery_revamped_primary_pmset_rows}" || return
   BATTERY_REVAMPED_F_percent="${BATTERY_REVAMPED_R_percent}"
   battery_revamped_norm "${BATTERY_REVAMPED_R_raw}"
 }
@@ -356,7 +347,7 @@ battery_revamped_primary_sysfs() {
 }
 
 battery_revamped_primary_acpi() {
-  battery_revamped_acpi_read
+  battery_revamped_acpi_read || return
   BATTERY_REVAMPED_F_percent="${BATTERY_REVAMPED_R_percent}"
   battery_revamped_norm "${BATTERY_REVAMPED_R_raw}"
 }
@@ -410,7 +401,7 @@ battery_revamped_remain_sysfs_gap() {
 battery_revamped_remain_linux() {
   BATTERY_REVAMPED_F_remain=""
   if revamped_has_command acpi; then
-    battery_revamped_acpi_read
+    battery_revamped_acpi_read || return
     BATTERY_REVAMPED_F_remain="${BATTERY_REVAMPED_R_remain}"
   fi
   [ -z "${BATTERY_REVAMPED_F_remain}" ] || return 0
@@ -477,10 +468,10 @@ battery_revamped_wattage() {
 
 battery_revamped_details_macos() {
   battery_revamped_details_macos_text=$(system_profiler SPPowerDataType 2>/dev/null) || battery_revamped_details_macos_text=""
-  BATTERY_REVAMPED_F_watts=$(battery_revamped_wattage "${battery_revamped_details_macos_text}")
+  BATTERY_REVAMPED_F_watts=$(battery_revamped_wattage "${battery_revamped_details_macos_text}") || return
   battery_revamped_details_macos_text=$(ioreg -r -c AppleSmartBattery 2>/dev/null) || battery_revamped_details_macos_text=""
-  battery_revamped_details_macos_rows=$(battery_revamped_ioreg_rows "${battery_revamped_details_macos_text}")
-  battery_revamped_assign "${battery_revamped_details_macos_rows}"
+  battery_revamped_details_macos_rows=$(battery_revamped_ioreg_rows "${battery_revamped_details_macos_text}") || return
+  battery_revamped_assign "${battery_revamped_details_macos_rows}" || return
   BATTERY_REVAMPED_F_cycles="${BATTERY_REVAMPED_R_cycles}"
   BATTERY_REVAMPED_F_remain="${BATTERY_REVAMPED_R_remain}"
   battery_revamped_details_macos_max="${BATTERY_REVAMPED_R_rawmax:-${BATTERY_REVAMPED_R_max}}"
@@ -490,10 +481,10 @@ battery_revamped_details_macos() {
 battery_revamped_details() {
   BATTERY_REVAMPED_F_remain="" BATTERY_REVAMPED_F_watts="" BATTERY_REVAMPED_F_cycles="" BATTERY_REVAMPED_F_health=""
   if revamped_is_macos; then
-    battery_revamped_details_macos
+    battery_revamped_details_macos || return
     return 0
   fi
-  battery_revamped_remain_linux
+  battery_revamped_remain_linux || return
   ! revamped_is_linux || battery_revamped_details_linux
 }
 
@@ -527,9 +518,9 @@ battery_revamped_drain_due() {
 
 battery_revamped_drain() {
   battery_revamped_drain_due || return 0
-  battery_revamped_drain_rate=$(battery_revamped_rate "${BATTERY_REVAMPED_S_snap_pct}" "${BATTERY_REVAMPED_S_snap_ts}" "${BATTERY_REVAMPED_F_percent}" "${BATTERY_REVAMPED_NOW}")
-  [ -z "${battery_revamped_drain_rate}" ] || battery_revamped_store drain_rate "${battery_revamped_drain_rate}"
-  battery_revamped_store snap_pct "${BATTERY_REVAMPED_F_percent}"
+  battery_revamped_drain_rate=$(battery_revamped_rate "${BATTERY_REVAMPED_S_snap_pct}" "${BATTERY_REVAMPED_S_snap_ts}" "${BATTERY_REVAMPED_F_percent}" "${BATTERY_REVAMPED_NOW}") || return
+  [ -z "${battery_revamped_drain_rate}" ] || battery_revamped_store drain_rate "${battery_revamped_drain_rate}" || return
+  battery_revamped_store snap_pct "${BATTERY_REVAMPED_F_percent}" || return
   battery_revamped_store snap_ts "${BATTERY_REVAMPED_NOW}"
 }
 
@@ -567,7 +558,7 @@ battery_revamped_level_pick() {
 battery_revamped_alert() {
   battery_revamped_alert_prev="${BATTERY_REVAMPED_S_alert_level}"
   battery_revamped_level "${BATTERY_REVAMPED_F_percent}" "${BATTERY_REVAMPED_F_status}"
-  battery_revamped_store alert_level "${BATTERY_REVAMPED_LEVEL}"
+  battery_revamped_store alert_level "${BATTERY_REVAMPED_LEVEL}" || return
   [ "${BATTERY_REVAMPED_S_notify}" = 1 ] || return 0
   [ "${BATTERY_REVAMPED_LEVEL}" != "${battery_revamped_alert_prev}" ] || return 0
   case "${BATTERY_REVAMPED_LEVEL}" in
@@ -588,18 +579,18 @@ battery_revamped_due() {
 }
 
 battery_revamped_keep() {
-  battery_revamped_store percent "${BATTERY_REVAMPED_F_percent}"
-  battery_revamped_store status "${BATTERY_REVAMPED_F_status}"
-  battery_revamped_store percent_ts "${BATTERY_REVAMPED_NOW}"
+  battery_revamped_store percent "${BATTERY_REVAMPED_F_percent}" || return
+  battery_revamped_store status "${BATTERY_REVAMPED_F_status}" || return
+  battery_revamped_store percent_ts "${BATTERY_REVAMPED_NOW}" || return
   if [ -n "${BATTERY_REVAMPED_DUE}" ]; then
-    battery_revamped_store remain "${BATTERY_REVAMPED_F_remain}"
-    battery_revamped_store watts "${BATTERY_REVAMPED_F_watts}"
-    battery_revamped_store cycles "${BATTERY_REVAMPED_F_cycles}"
-    battery_revamped_store health "${BATTERY_REVAMPED_F_health}"
-    battery_revamped_store detail_ts "${BATTERY_REVAMPED_NOW}"
+    battery_revamped_store remain "${BATTERY_REVAMPED_F_remain}" || return
+    battery_revamped_store watts "${BATTERY_REVAMPED_F_watts}" || return
+    battery_revamped_store cycles "${BATTERY_REVAMPED_F_cycles}" || return
+    battery_revamped_store health "${BATTERY_REVAMPED_F_health}" || return
+    battery_revamped_store detail_ts "${BATTERY_REVAMPED_NOW}" || return
   fi
-  battery_revamped_drain
-  battery_revamped_history
+  battery_revamped_drain || return
+  battery_revamped_history || return
   battery_revamped_alert
 }
 
@@ -607,16 +598,16 @@ battery_revamped_sample() {
   battery_revamped_number "${BATTERY_REVAMPED_S_detail_interval}" "${BATTERY_REVAMPED_DEFAULT_DETAIL}"
   BATTERY_REVAMPED_DETAIL="${BATTERY_REVAMPED_NUMBER}"
   BATTERY_REVAMPED_DUE="" BATTERY_REVAMPED_ACPI_DONE="" BATTERY_REVAMPED_R_percent="" BATTERY_REVAMPED_R_raw="" BATTERY_REVAMPED_R_remain=""
-  battery_revamped_primary
+  battery_revamped_primary || return
   ! battery_revamped_due || BATTERY_REVAMPED_DUE=1
-  [ -z "${BATTERY_REVAMPED_DUE}" ] || battery_revamped_details
+  [ -z "${BATTERY_REVAMPED_DUE}" ] || battery_revamped_details || return
   battery_revamped_keep
 }
 
 battery_revamped_refresh() {
   BATTERY_REVAMPED_PLAN=""
   battery_revamped_now
-  battery_revamped_sample
+  battery_revamped_sample || return
   BATTERY_REVAMPED_STORED=1
   battery_revamped_send || BATTERY_REVAMPED_STORED=0
 }
@@ -753,8 +744,7 @@ battery_revamped_status_color() {
 battery_revamped_value_shaped() {
   BATTERY_REVAMPED_OUT=""
   [ -n "$2" ] || return 0
-  # shellcheck disable=SC2059
-  BATTERY_REVAMPED_OUT=$(printf "$1" "$2")
+  BATTERY_REVAMPED_OUT=$(revamped_publish_format "$1" "$2")
 }
 
 battery_revamped_value_graph() {
@@ -786,7 +776,7 @@ battery_revamped_value_estimate() {
   '' | *[!0-9.-]*) return 0 ;;
   *) ;;
   esac
-  battery_revamped_value_estimate_time=$(LC_ALL=C awk -v p="${BATTERY_REVAMPED_S_percent}" -v r="${BATTERY_REVAMPED_S_drain_rate}" -v s="${BATTERY_REVAMPED_S_status}" 'BEGIN { if (s == "discharging" && r > 0) { h = p / r } else if (s == "charging" && r < 0) { h = (100 - p) / (-r) } else { exit } H = int(h); M = int((h - H) * 60 + 0.5); if (M == 60) { H++; M = 0 } printf "%d:%02d", H, M }')
+  battery_revamped_value_estimate_time=$(LC_ALL=C awk -v p="${BATTERY_REVAMPED_S_percent}" -v r="${BATTERY_REVAMPED_S_drain_rate}" -v s="${BATTERY_REVAMPED_S_status}" 'BEGIN { if (s == "discharging" && r > 0) { h = p / r } else if (s == "charging" && r < 0) { h = (100 - p) / (-r) } else { exit } H = int(h); M = int((h - H) * 60 + 0.5); if (M == 60) { H++; M = 0 } printf "%d:%02d", H, M }') || return
   battery_revamped_value_shaped "${BATTERY_REVAMPED_S_remain_format}" "${battery_revamped_value_estimate_time}"
 }
 
@@ -922,7 +912,7 @@ battery_revamped_hidden() {
 battery_revamped_output() {
   BATTERY_REVAMPED_OUT=""
   ! battery_revamped_hidden || return 0
-  battery_revamped_value "$1"
+  battery_revamped_value "$1" || return
   [ "$1" != percentage ] || battery_revamped_wrap
   case " ${BATTERY_REVAMPED_LABELLED} " in
   *" $1 "*) : ;;
@@ -936,12 +926,12 @@ battery_revamped_output() {
 }
 
 battery_revamped_show() {
-  battery_revamped_output "$1"
+  battery_revamped_output "$1" || return
   [ -z "${BATTERY_REVAMPED_OUT}" ] || printf '%s\n' "${BATTERY_REVAMPED_OUT}"
 }
 
 battery_revamped_status() {
-  battery_revamped_load
+  battery_revamped_load || return
   battery_revamped_now
   battery_revamped_limit
   if battery_revamped_stale && ! battery_revamped_locked; then
@@ -980,14 +970,14 @@ battery_revamped_popup_check() {
 }
 
 battery_revamped_popup() {
-  battery_revamped_load
-  battery_revamped_version
+  battery_revamped_load || return
+  battery_revamped_version || return
   battery_revamped_popup_check
   if [ "${BATTERY_REVAMPED_POPUP_OK}" != 1 ]; then
     tmux display-message "battery-revamped: tmux 3.2+ is required for the battery detail popup" 2>/dev/null || :
     return 0
   fi
-  battery_revamped_tools
+  battery_revamped_tools || return
   tmux display-popup -E -w "${BATTERY_REVAMPED_S_popup_width}" -h "${BATTERY_REVAMPED_S_popup_height}" "${BATTERY_REVAMPED_TOOL} popup-card" 2>/dev/null || :
 }
 
@@ -1041,35 +1031,35 @@ battery_revamped_plan_status() {
     battery_revamped_plan_status_now=$(tmux show-option -gqv "${battery_revamped_plan_status_option}" 2>/dev/null) || battery_revamped_plan_status_now=""
     battery_revamped_plan_status_all="${battery_revamped_plan_status_all} ${battery_revamped_plan_status_now}"
     case "${battery_revamped_plan_status_now}" in
-    *"#{battery_"*"}"*) battery_revamped_plan_status_new=$(battery_revamped_replaced "${battery_revamped_plan_status_now}") ;;
+    *"#{battery_"*"}"*) battery_revamped_plan_status_new=$(battery_revamped_replaced "${battery_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     [ "${battery_revamped_plan_status_new}" != "${battery_revamped_plan_status_now}" ] || continue
     battery_revamped_emit set-option -gq "${battery_revamped_plan_status_option}" "${battery_revamped_plan_status_new}"
   done
-  battery_revamped_plan_status_used=$(battery_revamped_used "${battery_revamped_plan_status_all}")
+  battery_revamped_plan_status_used=$(battery_revamped_used "${battery_revamped_plan_status_all}") || return
   [ "${battery_revamped_plan_status_used}" = "${BATTERY_REVAMPED_S_published}" ] || battery_revamped_emit set-option -gq @battery_revamped_published "${battery_revamped_plan_status_used}"
   BATTERY_REVAMPED_S_published="${battery_revamped_plan_status_used}"
 }
 
 battery_revamped_plan() {
-  battery_revamped_load
-  battery_revamped_version
+  battery_revamped_load || return
+  battery_revamped_version || return
   BATTERY_REVAMPED_NOTES=0
   ! battery_revamped_version_ge "${BATTERY_REVAMPED_TMUX}" "${BATTERY_REVAMPED_NOTES_SINCE}" || BATTERY_REVAMPED_NOTES=1
-  battery_revamped_tools
-  BATTERY_REVAMPED_KEYS=$(battery_revamped_held)
+  battery_revamped_tools || return
+  BATTERY_REVAMPED_KEYS=$(battery_revamped_held) || return
   BATTERY_REVAMPED_PLAN="" BATTERY_REVAMPED_SKIPPED=""
   battery_revamped_plan_keys
   battery_revamped_plan_status
 }
 
 battery_revamped_apply() {
-  battery_revamped_plan
+  battery_revamped_plan || return
   battery_revamped_apply_status=0
   battery_revamped_deliver || battery_revamped_apply_status=1
   if [ "${BATTERY_REVAMPED_S_render}" = options ]; then
-    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/battery-revamped"
+    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/battery-revamped" || return
   else
     tmux set-option -gqu @battery_revamped_ticker_pid 2>/dev/null || :
   fi

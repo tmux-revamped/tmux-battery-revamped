@@ -1,12 +1,11 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/battery_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 other_owner() {
-  quiet sleep 'kept=$(grep -v "^@battery_revamped_ticker_pid	" "'"${FAKE}"'/vars" || :)
-printf "%s\n@battery_revamped_ticker_pid\tsomeone-else\n" "${kept}" | grep -v "^$" >"'"${FAKE}"'/vars.next"
+  quiet sleep "kept=\$(grep -v \"^@battery_revamped_ticker_pid	\" \"""${FAKE}/vars\" || :)
+printf \"%s\\n@battery_revamped_ticker_pid\\tsomeone-else\\n\" \"\${kept}\" | grep -v \"^\$\" >\"${FAKE}"'/vars.next"
 mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 }
 
@@ -143,20 +142,20 @@ full_card() {
 @test "commands - where gum draws the card is a table and a closing sentence, and the absence is a sentence" {
   # Arrange
   full_card
-  export REVAMPED_TEST_GUM=1
-  tool card
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" tool card
   [[ "${status}" -eq 0 ]]
   [[ "${output}" == *"Figure"*"Value"* ]]
   [[ "${output}" == *"Remaining"*"3:10"* ]]
   [[ "${output}" == *"Read. 77% charge, discharging."* ]]
-  unstub pmset
-  quiet pmset 'exit 1'
-  option percent_ts ""
-  option percent ""
-  option percent_ts 1000000
+  REVAMPED_TEST_GUM="${gum}" unstub pmset
+  REVAMPED_TEST_GUM="${gum}" quiet pmset 'exit 1'
+  REVAMPED_TEST_GUM="${gum}" option percent_ts ""
+  REVAMPED_TEST_GUM="${gum}" option percent ""
+  REVAMPED_TEST_GUM="${gum}" option percent_ts 1000000
 
   # Act
-  tool card
+  REVAMPED_TEST_GUM="${gum}" tool card
 
   # Assert
   [[ "${output}" == *"No battery was found on this machine."* ]]
@@ -552,22 +551,22 @@ STUB
 @test "commands - the menu runs each choice" {
   # Arrange
   full_card
-  export REVAMPED_TEST_GUM=1
-  option percent 77
-  option percent_ts 1000000
-  option status discharging
-  answers "Show the battery now" "List the bindings" "Apply them now" "Check this machine" "Help"
-  tool
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" option percent 77
+  REVAMPED_TEST_GUM="${gum}" option percent_ts 1000000
+  REVAMPED_TEST_GUM="${gum}" option status discharging
+  REVAMPED_TEST_GUM="${gum}" answers "Show the battery now" "List the bindings" "Apply them now" "Check this machine" "Help"
+  REVAMPED_TEST_GUM="${gum}" tool
   [[ "${output}" == *"Read. 77% charge, discharging."* ]]
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
   [[ "${output}" == *"bind-key"* ]]
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
   [[ "${output}" == *"Applied. 1 key is bound."* ]]
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
   [[ "${output}" == *"pmset"* ]]
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${output}" == *"battery-revamped apply"* ]]
@@ -575,11 +574,11 @@ STUB
 
 @test "commands - apply from the menu counts the keys it binds" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers "Apply them now"
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers "Apply them now"
 
   # Act
-  tool --popup-key off
+  REVAMPED_TEST_GUM="${gum}" tool --popup-key off
 
   # Assert
   [[ "${status}" -eq 0 ]]

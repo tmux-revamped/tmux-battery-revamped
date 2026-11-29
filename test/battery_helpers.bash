@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -221,8 +220,9 @@ sent() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/battery-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/battery-revamped" "$@"
 }
 
 tool_path() {
@@ -235,9 +235,9 @@ bin_path() {
 
 has_line() {
   local line
-  for line in "${lines[@]}"; do
+  while IFS= read -r line; do
     [[ "${line}" == "$1" ]] && return 0
-  done
+  done <<<"${output?}"
   return 1
 }
 
@@ -262,11 +262,11 @@ holds() {
 }
 
 reading() {
-  lib_run battery 'BATTERY_REVAMPED_SYS="'"${SYS}"'"; battery_revamped_load; '"${1:-}"'battery_revamped_refresh; printf "stored=%s\n" "${BATTERY_REVAMPED_STORED}"'
+  lib_run battery 'BATTERY_REVAMPED_SYS="'"${SYS}"'"; battery_revamped_load; '"${1:-}""battery_revamped_refresh; printf \"stored=%s\\n\" \"\${BATTERY_REVAMPED_STORED}\""
 }
 
 shown() {
-  lib_run battery 'battery_revamped_load; for name in '"$*"'; do battery_revamped_output "${name}"; printf "[%s]" "${BATTERY_REVAMPED_OUT}"; done'
+  lib_run battery 'battery_revamped_load; for name in '"$*""; do battery_revamped_output \"\${name}\"; printf \"[%s]\" \"\${BATTERY_REVAMPED_OUT}\"; done"
 }
 
 evaluated() {

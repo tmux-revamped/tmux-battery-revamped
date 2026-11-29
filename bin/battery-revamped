@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 battery_revamped_self="$0"
 case "${battery_revamped_self}" in
 */*) ;;
-*) battery_revamped_self="$(command -v -- "${battery_revamped_self}")" ;;
+*) battery_revamped_self="$(command -v -- "${battery_revamped_self}")" || exit ;;
 esac
 battery_revamped_lib="$(cd "${battery_revamped_self%/*}/../lib" && pwd)" || exit 1
 
@@ -18,30 +18,30 @@ done
 
 REVAMPED_LIB="${battery_revamped_lib}"
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/battery.sh
-. "${REVAMPED_LIB}/battery.sh"
+. "${REVAMPED_LIB}/battery.sh" || exit
 
 battery_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=battery-revamped REVAMPED_UI_VERSION="${BATTERY_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="charge, state and health in the status bar"
   if [ -n "${BATTERY_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${BATTERY_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=BATTERY_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 battery_revamped_usage() {
-  battery_revamped_interface
+  battery_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
 battery_revamped_bad() {
-  battery_revamped_interface
+  battery_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -253,13 +253,12 @@ battery_revamped_doctor_keys() {
 }
 
 battery_revamped_doctor_settings() {
-  battery_revamped_doctor_settings_rows=$(battery_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  battery_revamped_doctor_settings_rows=$(battery_revamped_setting_rows) || return
   revamped_doctor_settings "${BATTERY_REVAMPED_KINDS}" "${battery_revamped_doctor_settings_rows}"
 }
 
 battery_revamped_doctor() {
-  battery_revamped_plan
+  battery_revamped_plan || return
   revamped_doctor_tmux
   battery_revamped_doctor_popup
   if revamped_is_macos; then
@@ -267,27 +266,27 @@ battery_revamped_doctor() {
   else
     battery_revamped_doctor_linux
   fi
-  battery_revamped_doctor_settings
+  battery_revamped_doctor_settings || return
   battery_revamped_doctor_keys
-  revamped_doctor_gum
+  revamped_doctor_gum || return
   revamped_doctor_notifier
-  revamped_doctor_core_tools awk sed tr date cat
-  revamped_doctor_finish
+  revamped_doctor_core_tools awk sed tr date cat || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 battery_revamped_list() {
-  battery_revamped_plan
+  battery_revamped_plan || return
   if [ -n "${battery_revamped_json}" ]; then
-    battery_revamped_json
+    battery_revamped_json || return
     return 0
   fi
   battery_revamped_lines
 }
 
 battery_revamped_apply_command() {
-  battery_revamped_apply
-  battery_revamped_apply_command_sent=$(battery_revamped_bindings)
+  battery_revamped_apply || return 1
+  battery_revamped_apply_command_sent=$(battery_revamped_bindings) || return
   case "${battery_revamped_apply_command_sent}" in
   1) printf 'Applied. 1 key is bound.\n' ;;
   *) printf 'Applied. %s keys are bound.\n' "${battery_revamped_apply_command_sent}" ;;
@@ -303,13 +302,13 @@ battery_revamped_closing() {
 }
 
 battery_revamped_read() {
-  battery_revamped_load
+  battery_revamped_load || return
   battery_revamped_refresh
 }
 
 battery_revamped_refresh_command() {
-  battery_revamped_read
-  [ "${BATTERY_REVAMPED_STORED}" = 1 ] || battery_revamped_bad "no tmux server is running, so the reading has nowhere to go"
+  battery_revamped_read || return
+  [ "${BATTERY_REVAMPED_STORED}" = 1 ] || battery_revamped_bad "no tmux server is running, so the reading has nowhere to go" || return
   battery_revamped_closing Refreshed
 }
 
@@ -319,7 +318,7 @@ battery_revamped_card_row() {
 }
 
 battery_revamped_card_figure() {
-  battery_revamped_value "$2"
+  battery_revamped_value "$2" || return
   battery_revamped_card_row "$1" "${BATTERY_REVAMPED_OUT}"
 }
 
@@ -327,38 +326,38 @@ battery_revamped_card_rows() {
   BATTERY_REVAMPED_CARD=""
   battery_revamped_card_row Charge "${BATTERY_REVAMPED_S_percent:+${BATTERY_REVAMPED_S_percent}%}"
   battery_revamped_card_row State "${BATTERY_REVAMPED_S_status}"
-  battery_revamped_card_figure Remaining remain
-  battery_revamped_card_figure Watts charging_watts
-  battery_revamped_card_figure "Drain rate" drain_rate
-  battery_revamped_card_figure Cycles cycles
+  battery_revamped_card_figure Remaining remain || return
+  battery_revamped_card_figure Watts charging_watts || return
+  battery_revamped_card_figure "Drain rate" drain_rate || return
+  battery_revamped_card_figure Cycles cycles || return
   battery_revamped_card_figure Health health
 }
 
 battery_revamped_card_load() {
-  battery_revamped_load
+  battery_revamped_load || return
   revamped_cache_is_number "${BATTERY_REVAMPED_S_percent_ts}" || battery_revamped_refresh
 }
 
 battery_revamped_card() {
-  battery_revamped_card_load
+  battery_revamped_card_load || return
   if [ -z "${BATTERY_REVAMPED_S_percent}" ]; then
-    battery_revamped_card_absent
+    battery_revamped_card_absent || return
     return 0
   fi
-  battery_revamped_card_rows
+  battery_revamped_card_rows || return
   battery_revamped_card_closing=$(battery_revamped_closing Read)
   if revamped_ui_out; then
-    printf 'Figure\tValue\n%s' "${BATTERY_REVAMPED_CARD}" | revamped_ui_table
-    revamped_ui_done "${battery_revamped_card_closing}"
+    printf 'Figure\tValue\n%s' "${BATTERY_REVAMPED_CARD}" | revamped_ui_table || return
+    revamped_ui_done "${battery_revamped_card_closing}" || return
     return 0
   fi
-  printf '%s' "${BATTERY_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }'
+  printf '%s' "${BATTERY_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-18s %s\n", $1, $2 }' || return
   printf '%s\n' "${battery_revamped_card_closing}"
 }
 
 battery_revamped_card_absent() {
   if revamped_ui_out; then
-    revamped_ui_done "No battery was found on this machine."
+    revamped_ui_done "No battery was found on this machine." || return
     return 0
   fi
   printf 'No battery was found on this machine.\n'
@@ -373,7 +372,7 @@ battery_revamped_wait() {
 }
 
 battery_revamped_popup_card() {
-  battery_revamped_card
+  battery_revamped_card || return
   printf 'Press any key to close.'
   battery_revamped_wait
 }
@@ -386,16 +385,14 @@ battery_revamped_status_command() {
 }
 
 battery_revamped_daemon_command() {
-  set +e
   battery_revamped_daemon
   battery_revamped_daemon_command_ended=$?
-  set -e
   [ "${battery_revamped_daemon_command_ended}" -ne 0 ] || exec "${battery_revamped_self}" daemon
 }
 
 battery_revamped_start_menu() {
-  revamped_cli_require_terminal
-  battery_revamped_start_menu_choice=$(revamped_cli_menu "Show the battery now" "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  battery_revamped_start_menu_choice=$(revamped_cli_menu "Show the battery now" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${battery_revamped_start_menu_choice}" in
   "Show the battery now") battery_revamped_card ;;
   "List the bindings") battery_revamped_list ;;
@@ -421,23 +418,23 @@ battery_revamped_dispatch() {
 
 battery_revamped_known() {
   [ "$1" != --theme ] || return 0
-  battery_revamped_known_name=$(battery_revamped_setting_name "$1")
+  battery_revamped_known_name=$(battery_revamped_setting_name "$1") || return
   [ -n "${battery_revamped_known_name}" ] || battery_revamped_usage "unknown option '$1'"
 }
 
 battery_revamped_set() {
-  battery_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  battery_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "BATTERY_REVAMPED_${battery_revamped_set_upper}=$2"
 }
 
 battery_revamped_option() {
-  battery_revamped_option_name=$(battery_revamped_setting_name "$1")
-  [ -n "${battery_revamped_option_name}" ] || battery_revamped_usage "unknown option '$1'"
+  battery_revamped_option_name=$(battery_revamped_setting_name "$1") || return
+  [ -n "${battery_revamped_option_name}" ] || battery_revamped_usage "unknown option '$1'" || return
   battery_revamped_set "${battery_revamped_option_name}" "$2"
 }
 
 battery_revamped_check_numbers() {
-  battery_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^BATTERY_REVAMPED_(DETAIL_INTERVAL|GRAPH_WIDTH|HISTORY_SIZE|LOW_THRESHOLD|CRITICAL_THRESHOLD|[A-Z_]+_WIDTH)$/ && $1 != "BATTERY_REVAMPED_FIXED_WIDTH" && $1 != "BATTERY_REVAMPED_POPUP_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 18)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }')
+  battery_revamped_check_numbers_bad=$(env | awk -F '=' '$1 ~ /^BATTERY_REVAMPED_(DETAIL_INTERVAL|GRAPH_WIDTH|HISTORY_SIZE|LOW_THRESHOLD|CRITICAL_THRESHOLD|[A-Z_]+_WIDTH)$/ && $1 != "BATTERY_REVAMPED_FIXED_WIDTH" && $1 != "BATTERY_REVAMPED_POPUP_WIDTH" { value = substr($0, length($1) + 2); if (value != "" && value !~ /^[0-9]+$/) { name = tolower(substr($1, 18)); gsub(/_/, "-", name); if (bad == "") { bad = name "=" value } } } END { if (bad != "") { print bad } }') || return
   [ -z "${battery_revamped_check_numbers_bad}" ] || battery_revamped_bad "--${battery_revamped_check_numbers_bad%%=*} must be a whole number, got: ${battery_revamped_check_numbers_bad#*=}"
 }
 
@@ -451,19 +448,19 @@ battery_revamped_check_interval() {
 battery_revamped_check_choices() {
   case "${BATTERY_REVAMPED_ICONS-ascii}" in
   ascii | nerd) : ;;
-  *) battery_revamped_bad "--icons must be ascii or nerd, got: ${BATTERY_REVAMPED_ICONS}" ;;
+  *) battery_revamped_bad "--icons must be ascii or nerd, got: ${BATTERY_REVAMPED_ICONS}" || return ;;
   esac
   case "${BATTERY_REVAMPED_FIXED_WIDTH-off}" in
   on | off) : ;;
-  *) battery_revamped_bad "--fixed-width must be on or off, got: ${BATTERY_REVAMPED_FIXED_WIDTH}" ;;
+  *) battery_revamped_bad "--fixed-width must be on or off, got: ${BATTERY_REVAMPED_FIXED_WIDTH}" || return ;;
   esac
   case "${BATTERY_REVAMPED_NOTIFY-0}" in
   0 | 1) : ;;
-  *) battery_revamped_bad "--notify must be 0 or 1, got: ${BATTERY_REVAMPED_NOTIFY}" ;;
+  *) battery_revamped_bad "--notify must be 0 or 1, got: ${BATTERY_REVAMPED_NOTIFY}" || return ;;
   esac
   case "${BATTERY_REVAMPED_HIDE_ON_AC-0}" in
   0 | 1) : ;;
-  *) battery_revamped_bad "--hide-on-ac must be 0 or 1, got: ${BATTERY_REVAMPED_HIDE_ON_AC}" ;;
+  *) battery_revamped_bad "--hide-on-ac must be 0 or 1, got: ${BATTERY_REVAMPED_HIDE_ON_AC}" || return ;;
   esac
   case "${BATTERY_REVAMPED_RENDER-jobs}" in
   jobs | options) return 0 ;;
@@ -472,8 +469,8 @@ battery_revamped_check_choices() {
 }
 
 battery_revamped_check() {
-  battery_revamped_check_numbers
-  battery_revamped_check_interval
+  battery_revamped_check_numbers || return
+  battery_revamped_check_interval || return
   battery_revamped_check_choices
 }
 
@@ -489,38 +486,38 @@ battery_revamped_main() {
     0:--json) battery_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${battery_revamped_arg}" ;;
     0:--theme=*) battery_revamped_theme="${battery_revamped_arg#--theme=}" ;;
-    0:--*=*) battery_revamped_option "${battery_revamped_arg%%=*}" "${battery_revamped_arg#*=}" ;;
+    0:--*=*) battery_revamped_option "${battery_revamped_arg%%=*}" "${battery_revamped_arg#*=}" || return ;;
     0:--*)
-      battery_revamped_known "${battery_revamped_arg}"
-      [ "${battery_revamped_left}" -gt 0 ] || battery_revamped_usage "option '${battery_revamped_arg}' needs a value"
+      battery_revamped_known "${battery_revamped_arg}" || return
+      [ "${battery_revamped_left}" -gt 0 ] || battery_revamped_usage "option '${battery_revamped_arg}' needs a value" || return
       if [ "${battery_revamped_arg}" = --theme ]; then
         battery_revamped_theme="$1"
       else
-        battery_revamped_option "${battery_revamped_arg}" "$1"
+        battery_revamped_option "${battery_revamped_arg}" "$1" || return
       fi
       shift
       battery_revamped_left=$((battery_revamped_left - 1))
       ;;
-    0:-?*) battery_revamped_usage "unknown option '${battery_revamped_arg}'" ;;
+    0:-?*) battery_revamped_usage "unknown option '${battery_revamped_arg}'" || return ;;
     *) set -- "$@" "${battery_revamped_arg}" ;;
     esac
   done
-  battery_revamped_check
+  battery_revamped_check || return
   battery_revamped_run "${battery_revamped_theme}" "$@"
 }
 
 battery_revamped_run() {
   battery_revamped_run_theme="$1"
   shift
-  [ -z "${battery_revamped_json}" ] || [ "${1:-}" = list ] || battery_revamped_usage "option '--json' works only with list"
+  [ -z "${battery_revamped_json}" ] || [ "${1:-}" = list ] || battery_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) battery_revamped_apply ;;
   status) battery_revamped_status_command "${2:-}" ;;
   popup) battery_revamped_popup ;;
   daemon) battery_revamped_daemon_command ;;
   *)
-    battery_revamped_interface
-    revamped_cli_start "${battery_revamped_run_theme}"
+    battery_revamped_interface || return
+    revamped_cli_start "${battery_revamped_run_theme}" || return
     battery_revamped_dispatch "$@"
     ;;
   esac

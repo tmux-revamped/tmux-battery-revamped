@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/battery_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
@@ -25,7 +24,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "readers - every state word is read into one of the five states" {
   # Arrange
-  local script='for text in Discharging Charging Charged Full "Not charging" pending-charge "pending discharge" Weird ""; do battery_revamped_norm "${text}"; printf "%s " "${BATTERY_REVAMPED_F_status}"; done'
+  local script="for text in Discharging Charging Charged Full \"Not charging\" pending-charge \"pending discharge\" Weird \"\"; do battery_revamped_norm \"\${text}\"; printf \"%s \" \"\${BATTERY_REVAMPED_F_status}\"; done"
 
   # Act
   lib_run battery "${script}"

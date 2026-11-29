@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -67,7 +66,7 @@ battery() {
 }
 
 power_supply() {
-  local cell="${BATS_TEST_TMPDIR}/sys/class/power_supply/BAT0"
+  local cell="${BATS_TEST_TMPDIR:?}/sys/class/power_supply/BAT0"
   mkdir -p "${cell}"
   printf '77\n' >"${cell}/capacity"
   printf 'Discharging\n' >"${cell}/status"

@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/battery_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
@@ -21,7 +20,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "battery - the icon follows the eight charge tiers" {
   # Arrange
-  local script='for pct in 0 13 26 38 51 63 76 88 100; do BATTERY_REVAMPED_S_percent=${pct}; battery_revamped_output icon; printf "%s" "${BATTERY_REVAMPED_OUT}"; done; BATTERY_REVAMPED_S_percent=""; battery_revamped_output icon_charge; printf "[%s]" "${BATTERY_REVAMPED_OUT}"'
+  local script="for pct in 0 13 26 38 51 63 76 88 100; do BATTERY_REVAMPED_S_percent=\${pct}; battery_revamped_output icon; printf \"%s\" \"\${BATTERY_REVAMPED_OUT}\"; done; BATTERY_REVAMPED_S_percent=\"\"; battery_revamped_output icon_charge; printf \"[%s]\" \"\${BATTERY_REVAMPED_OUT}\""
 
   # Act
   evaluated "${script}"
@@ -34,7 +33,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
   # Arrange
   option charge_tier2_icon "two"
   option charge_tier8_icon ""
-  local script='BATTERY_REVAMPED_S_percent=abc; battery_revamped_output icon; printf "[%s]" "${BATTERY_REVAMPED_OUT}"; BATTERY_REVAMPED_S_percent=20; battery_revamped_output icon; printf "[%s]" "${BATTERY_REVAMPED_OUT}"; BATTERY_REVAMPED_S_percent=100; battery_revamped_output icon; printf "[%s]" "${BATTERY_REVAMPED_OUT}"'
+  local script="BATTERY_REVAMPED_S_percent=abc; battery_revamped_output icon; printf \"[%s]\" \"\${BATTERY_REVAMPED_OUT}\"; BATTERY_REVAMPED_S_percent=20; battery_revamped_output icon; printf \"[%s]\" \"\${BATTERY_REVAMPED_OUT}\"; BATTERY_REVAMPED_S_percent=100; battery_revamped_output icon; printf \"[%s]\" \"\${BATTERY_REVAMPED_OUT}\""
 
   # Act
   evaluated "${script}"
@@ -46,7 +45,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 @test "battery - the nerd set draws a glyph per tier, and another one while charging" {
   # Arrange
   option icons nerd
-  local script='for state in discharging charging; do BATTERY_REVAMPED_S_status=${state}; for pct in 5 20 30 45 55 65 80 95; do BATTERY_REVAMPED_S_percent=${pct}; battery_revamped_output icon; printf "%s" "${BATTERY_REVAMPED_OUT}"; done; printf "|"; done'
+  local script="for state in discharging charging; do BATTERY_REVAMPED_S_status=\${state}; for pct in 5 20 30 45 55 65 80 95; do BATTERY_REVAMPED_S_percent=\${pct}; battery_revamped_output icon; printf \"%s\" \"\${BATTERY_REVAMPED_OUT}\"; done; printf \"|\"; done"
 
   # Act
   evaluated "${script}"
@@ -57,7 +56,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "battery - every tier has its own icon and its own colours" {
   # Arrange
-  local script='for n in 1 2 3 4 5 6 7 8; do eval "BATTERY_REVAMPED_S_charge_tier${n}_icon=i${n} BATTERY_REVAMPED_S_charge_tier${n}_fg_color=f${n} BATTERY_REVAMPED_S_charge_tier${n}_bg_color=b${n}"; done; for pct in 10 20 30 40 55 65 80 90; do BATTERY_REVAMPED_S_percent=${pct}; for name in icon color_charge_fg color_charge_bg; do battery_revamped_output "${name}"; printf "%s," "${BATTERY_REVAMPED_OUT}"; done; done; BATTERY_REVAMPED_S_percent=""; battery_revamped_output color_charge_fg; printf "[%s]" "${BATTERY_REVAMPED_OUT}"'
+  local script="for n in 1 2 3 4 5 6 7 8; do eval \"BATTERY_REVAMPED_S_charge_tier\${n}_icon=i\${n} BATTERY_REVAMPED_S_charge_tier\${n}_fg_color=f\${n} BATTERY_REVAMPED_S_charge_tier\${n}_bg_color=b\${n}\"; done; for pct in 10 20 30 40 55 65 80 90; do BATTERY_REVAMPED_S_percent=\${pct}; for name in icon color_charge_fg color_charge_bg; do battery_revamped_output \"\${name}\"; printf \"%s,\" \"\${BATTERY_REVAMPED_OUT}\"; done; done; BATTERY_REVAMPED_S_percent=\"\"; battery_revamped_output color_charge_fg; printf \"[%s]\" \"\${BATTERY_REVAMPED_OUT}\""
 
   # Act
   evaluated "${script}"
@@ -70,7 +69,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
   # Arrange
   option status_charging_icon "C"
   option status_attached_fg_color "A"
-  local script='for state in charged charging discharging attached unknown weird; do BATTERY_REVAMPED_S_status=${state}; for name in icon_status color_fg color_bg color_status_fg color_status_bg; do battery_revamped_output "${name}"; printf "%s," "${BATTERY_REVAMPED_OUT}"; done; printf "|"; done'
+  local script="for state in charged charging discharging attached unknown weird; do BATTERY_REVAMPED_S_status=\${state}; for name in icon_status color_fg color_bg color_status_fg color_status_bg; do battery_revamped_output \"\${name}\"; printf \"%s,\" \"\${BATTERY_REVAMPED_OUT}\"; done; printf \"|\"; done"
   option status_charged_fg_color cf
   option status_charged_bg_color cb
   option status_charging_fg_color gf
@@ -252,7 +251,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
   # Arrange
   option low_icon "L"
   option critical_icon "C"
-  local script='for pair in "50 discharging" "20 discharging" "10 discharging" "10 charging" "100 charged" "5 attached" "abc discharging"; do set -- ${pair}; BATTERY_REVAMPED_S_percent=$1 BATTERY_REVAMPED_S_status=$2; battery_revamped_output alert_icon; printf "[%s]" "${BATTERY_REVAMPED_OUT}"; done'
+  local script="for pair in \"50 discharging\" \"20 discharging\" \"10 discharging\" \"10 charging\" \"100 charged\" \"5 attached\" \"abc discharging\"; do set -- \${pair}; BATTERY_REVAMPED_S_percent=\$1 BATTERY_REVAMPED_S_status=\$2; battery_revamped_output alert_icon; printf \"[%s]\" \"\${BATTERY_REVAMPED_OUT}\"; done"
 
   # Act
   evaluated "${script}"
@@ -263,7 +262,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "battery - the levels follow the thresholds, which fall back to 20 and 10 when they are junk" {
   # Arrange
-  local script='for pair in "20 discharging" "21 discharging" "10 discharging" "11 discharging" "99 charging" "100 charging" "40 charged" "40 attached" "40 unknown" "x discharging" "" ; do set -- ${pair}; battery_revamped_level "$1" "$2"; printf "%s " "${BATTERY_REVAMPED_LEVEL}"; done; BATTERY_REVAMPED_S_low_threshold=junk BATTERY_REVAMPED_S_critical_threshold=junk; battery_revamped_level 15 discharging; printf "%s " "${BATTERY_REVAMPED_LEVEL}"; BATTERY_REVAMPED_S_low_threshold=50 BATTERY_REVAMPED_S_critical_threshold=30; battery_revamped_level 40 discharging; printf "%s" "${BATTERY_REVAMPED_LEVEL}"'
+  local script="for pair in \"20 discharging\" \"21 discharging\" \"10 discharging\" \"11 discharging\" \"99 charging\" \"100 charging\" \"40 charged\" \"40 attached\" \"40 unknown\" \"x discharging\" \"\" ; do set -- \${pair}; battery_revamped_level \"\$1\" \"\$2\"; printf \"%s \" \"\${BATTERY_REVAMPED_LEVEL}\"; done; BATTERY_REVAMPED_S_low_threshold=junk BATTERY_REVAMPED_S_critical_threshold=junk; battery_revamped_level 15 discharging; printf \"%s \" \"\${BATTERY_REVAMPED_LEVEL}\"; BATTERY_REVAMPED_S_low_threshold=50 BATTERY_REVAMPED_S_critical_threshold=30; battery_revamped_level 40 discharging; printf \"%s\" \"\${BATTERY_REVAMPED_LEVEL}\""
 
   # Act
   evaluated "${script}"
@@ -472,7 +471,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "battery - the rate helper needs four numbers and a later time, so two readings in one second keep the old rate" {
   # Arrange
-  local script='for args in "80 100 70 700" "80 100 70 100" "80 100 70 50" "80 100 x 700" "" "80 x 70 700" "x 100 70 700" "80 100 70 x"; do set -- ${args}; printf "[%s]" "$(battery_revamped_rate "$@")"; done'
+  local script="for args in \"80 100 70 700\" \"80 100 70 100\" \"80 100 70 50\" \"80 100 x 700\" \"\" \"80 x 70 700\" \"x 100 70 700\" \"80 100 70 x\"; do set -- \${args}; printf \"[%s]\" \"\$(battery_revamped_rate \"\$@\")\"; done"
 
   # Act
   evaluated "${script}"
@@ -512,7 +511,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
   # Arrange
   macos
   option notify 1
-  quiet notify-send 'printf "%s|%s\n" "$2" "$3" >>"'"${FAKE}"'/notices"'
+  quiet notify-send "printf \"%s|%s\\n\" \"\$2\" \"\$3\" >>\"""${FAKE}"'/notices"'
   pmset_battery 15 discharging
   reading
   pmset_battery 14 discharging
@@ -613,7 +612,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
   option interval junk
 
   # Act
-  lib_run battery 'battery_revamped_load; battery_revamped_now; battery_revamped_limit; printf "%s," "${BATTERY_REVAMPED_LIMIT}"; BATTERY_REVAMPED_S_interval=3; battery_revamped_limit; printf "%s" "${BATTERY_REVAMPED_LIMIT}"'
+  lib_run battery "battery_revamped_load; battery_revamped_now; battery_revamped_limit; printf \"%s,\" \"\${BATTERY_REVAMPED_LIMIT}\"; BATTERY_REVAMPED_S_interval=3; battery_revamped_limit; printf \"%s\" \"\${BATTERY_REVAMPED_LIMIT}\""
 
   # Assert
   [[ "${output}" == "15,3" ]]
@@ -625,7 +624,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
   option interval minute
 
   # Act
-  lib_run battery 'battery_revamped_load; battery_revamped_now; battery_revamped_limit; printf "%s" "${BATTERY_REVAMPED_LIMIT}"'
+  lib_run battery "battery_revamped_load; battery_revamped_now; battery_revamped_limit; printf \"%s\" \"\${BATTERY_REVAMPED_LIMIT}\""
 
   # Assert
   [[ "${output}" == "60" ]]
@@ -633,7 +632,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "battery - a tmux version is read out of its banner and compared part by part" {
   # Arrange
-  local script='for banner in "tmux 3.6a" "tmux next-3.7" "nonsense"; do printf "[%s]" "$(battery_revamped_parse_version "${banner}")"; done; for pair in "3.6 3.2" "3.2 3.2" "3.1 3.2" "4.0 3.2" "2.9 3.2" " 3.2" "x 3.2"; do if battery_revamped_version_ge ${pair}; then printf y; else printf n; fi; done'
+  local script="for banner in \"tmux 3.6a\" \"tmux next-3.7\" \"nonsense\"; do printf \"[%s]\" \"\$(battery_revamped_parse_version \"\${banner}\")\"; done; for pair in \"3.6 3.2\" \"3.2 3.2\" \"3.1 3.2\" \"4.0 3.2\" \"2.9 3.2\" \" 3.2\" \"x 3.2\"; do if battery_revamped_version_ge \${pair}; then printf y; else printf n; fi; done"
 
   # Act
   lib_run battery "${script}"
@@ -644,7 +643,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "battery - the health and the clock helpers refuse junk and zero" {
   # Arrange
-  local script='for pair in "4800 5000" "6000 5000" "1 0" "x 5" "5 x" " 5" "5 "; do set -- ${pair}; printf "[%s]" "$(battery_revamped_percent_of "$@")"; done; printf "[%s]" "$(battery_revamped_clock 3 2)" "$(battery_revamped_clock 59.5 60)"'
+  local script="for pair in \"4800 5000\" \"6000 5000\" \"1 0\" \"x 5\" \"5 x\" \" 5\" \"5 \"; do set -- \${pair}; printf \"[%s]\" \"\$(battery_revamped_percent_of \"\$@\")\"; done; printf \"[%s]\" \"\$(battery_revamped_clock 3 2)\" \"\$(battery_revamped_clock 59.5 60)\""
 
   # Act
   evaluated "${script}"
@@ -655,7 +654,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "battery - the ring helper keeps a window of the newest readings" {
   # Arrange
-  local script='battery_revamped_ring "" 5 3; printf "[%s]" "${BATTERY_REVAMPED_RING}"; battery_revamped_ring "1,2,3" 4 3; printf "[%s]" "${BATTERY_REVAMPED_RING}"; battery_revamped_ring "1,2" 3 5; printf "[%s]" "${BATTERY_REVAMPED_RING}"'
+  local script="battery_revamped_ring \"\" 5 3; printf \"[%s]\" \"\${BATTERY_REVAMPED_RING}\"; battery_revamped_ring \"1,2,3\" 4 3; printf \"[%s]\" \"\${BATTERY_REVAMPED_RING}\"; battery_revamped_ring \"1,2\" 3 5; printf \"[%s]\" \"\${BATTERY_REVAMPED_RING}\""
 
   # Act
   evaluated "${script}"
@@ -666,7 +665,7 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
 
 @test "battery - a number in the stored state falls back to the default when it is junk" {
   # Arrange
-  local script='battery_revamped_number 5 9; printf "[%s]" "${BATTERY_REVAMPED_NUMBER}"; battery_revamped_number x 9; printf "[%s]" "${BATTERY_REVAMPED_NUMBER}"; battery_revamped_doubled "a#b#c"; printf "[%s]" "${BATTERY_REVAMPED_DOUBLED}"'
+  local script="battery_revamped_number 5 9; printf \"[%s]\" \"\${BATTERY_REVAMPED_NUMBER}\"; battery_revamped_number x 9; printf \"[%s]\" \"\${BATTERY_REVAMPED_NUMBER}\"; battery_revamped_doubled \"a#b#c\"; printf \"[%s]\" \"\${BATTERY_REVAMPED_DOUBLED}\""
 
   # Act
   evaluated "${script}"

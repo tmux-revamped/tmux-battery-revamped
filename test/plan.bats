@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/battery_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
@@ -9,8 +8,8 @@ logged() {
 }
 
 other_owner() {
-  quiet sleep 'kept=$(grep -v "^@battery_revamped_ticker_pid	" "'"${FAKE}"'/vars" || :)
-printf "%s\n@battery_revamped_ticker_pid\tsomeone-else\n" "${kept}" | grep -v "^$" >"'"${FAKE}"'/vars.next"
+  quiet sleep "kept=\$(grep -v \"^@battery_revamped_ticker_pid	\" \"""${FAKE}/vars\" || :)
+printf \"%s\\n@battery_revamped_ticker_pid\\tsomeone-else\\n\" \"\${kept}\" | grep -v \"^\$\" >\"${FAKE}"'/vars.next"
 mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 }
 
@@ -66,7 +65,7 @@ settled() {
 @test "plan - the default key is left alone when something else holds it, and bound again when the binding is the plugin's own" {
   # Arrange
   printf 'bind-key    -T prefix M-b     display-message mine\n' >"${FAKE}/keys"
-  planned 'battery_revamped_plan; printf "[%s]\n" "${BATTERY_REVAMPED_SKIPPED}"; '
+  planned "battery_revamped_plan; printf \"[%s]\\n\" \"\${BATTERY_REVAMPED_SKIPPED}\"; "
   [[ "${output}" == "[M-b]" ]]
   printf 'bind-key -r -T prefix M-b     run-shell "/old/bin/battery-revamped popup"\n' >"${FAKE}/keys"
 
