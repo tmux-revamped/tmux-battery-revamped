@@ -82,7 +82,8 @@ battery_revamped_emit() {
     *\;) battery_revamped_emit_arg="${battery_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    BATTERY_REVAMPED_PLAN="${BATTERY_REVAMPED_PLAN}${battery_revamped_emit_arg:-${BATTERY_REVAMPED_EMPTY}}
+    revamped_tmux_word "${battery_revamped_emit_arg}"
+    BATTERY_REVAMPED_PLAN="${BATTERY_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${BATTERY_REVAMPED_EMPTY}}
 "
   done
   BATTERY_REVAMPED_PLAN="${BATTERY_REVAMPED_PLAN}
@@ -104,7 +105,8 @@ battery_revamped_send() {
     [ -z "${battery_revamped_send_sep}" ] || set -- "$@" "${battery_revamped_send_sep}"
     battery_revamped_send_sep=""
     [ "${battery_revamped_send_line}" != "${BATTERY_REVAMPED_EMPTY}" ] || battery_revamped_send_line=""
-    set -- "$@" "${battery_revamped_send_line}"
+    revamped_tmux_unword "${battery_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${BATTERY_REVAMPED_PLAN}
 PLAN
@@ -118,7 +120,8 @@ battery_revamped_send_each() {
   while IFS= read -r battery_revamped_send_each_line; do
     if [ -n "${battery_revamped_send_each_line}" ]; then
       [ "${battery_revamped_send_each_line}" != "${BATTERY_REVAMPED_EMPTY}" ] || battery_revamped_send_each_line=""
-      set -- "$@" "${battery_revamped_send_each_line}"
+      revamped_tmux_unword "${battery_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -136,22 +139,22 @@ battery_revamped_deliver() {
 }
 
 battery_revamped_lines() {
-  printf '%s' "${BATTERY_REVAMPED_PLAN}" | awk -v empty="${BATTERY_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${BATTERY_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${BATTERY_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 battery_revamped_json() {
-  printf '%s' "${BATTERY_REVAMPED_PLAN}" | awk -v empty="${BATTERY_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${BATTERY_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${BATTERY_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"

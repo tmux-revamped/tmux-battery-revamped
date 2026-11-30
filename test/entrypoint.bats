@@ -167,3 +167,36 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == '#{E:@battery_revamped_out_percentage} end' ]]
 }
+
+@test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
+  # Arrange
+  tmux set-option -g @battery_revamped_render options
+  tmux set-option -g status-right $'a\n#{battery_percentage} \\n\nb'
+
+  # Act
+  tmux run-shell "'${ROOT}/battery-revamped.tmux' >'${BATS_TEST_TMPDIR}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux -u show-option -gqv status-right
+  [[ "${output}" == $'a\n#{E:@battery_revamped_out_percentage} \\n\nb' ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/battery.sh\"; BATTERY_REVAMPED_PLAN=; battery_revamped_emit set-option -g @several \"\$2\"; battery_revamped_lines; battery_revamped_json; battery_revamped_send; BATTERY_REVAMPED_PLAN=; battery_revamped_emit set-option -g @again \"\$2\"; battery_revamped_send_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
+}
