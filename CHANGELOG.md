@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/tmux-revamped/tmux-battery-revamped/compare/v3.0.1...v3.0.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* keep a multi-line status line whole ([85f4e88](https://github.com/tmux-revamped/tmux-battery-revamped/commit/85f4e8877a851e186bae9a0e81d7dd557f996447))
+
 ## [3.0.1](https://github.com/tmux-revamped/tmux-battery-revamped/compare/v3.0.0...v3.0.1) (2026-11-29)
 
 
