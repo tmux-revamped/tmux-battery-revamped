@@ -191,7 +191,8 @@ battery_revamped_job_quote() {
 }
 
 battery_revamped_carried() {
-  battery_revamped_carried_set=$(env | sed -n 's/^BATTERY_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  battery_revamped_carried_env=$(env) || battery_revamped_carried_env=""
+  battery_revamped_carried_set=$(printf '%s\n' "${battery_revamped_carried_env}" | sed -n 's/^BATTERY_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${battery_revamped_carried_set}" ] || return 0
   printf '%s\n' "${battery_revamped_carried_set}" | BATTERY_REVAMPED_WANTED="${BATTERY_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["BATTERY_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -227,7 +228,8 @@ EOF
 }
 
 battery_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  battery_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || battery_revamped_held_keys=""
+  printf '%s' "${battery_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
