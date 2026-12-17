@@ -157,6 +157,15 @@ set -g @battery_revamped_render 'options'
 set -g @battery_revamped_fixed_width 'on'
 ```
 
+### 状态栏宽度
+
+较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@battery_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@battery_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @battery_revamped_compact 'percentage color_fg'
+```
+
 ### 通知
 
 `@battery_revamped_notify` 设为 `1` 时，电量进入偏低、危急或充满时发送一次桌面通知：macOS 上用 `osascript`，Linux 上用 `notify-send`。每次跨过界线只通知一次。默认是 `0`，状态始终显示在状态栏和卡片中。
@@ -202,6 +211,9 @@ set -g @battery_revamped_fixed_width 'on'
 | `@battery_revamped_interval` | `15` | 电量和状态读数保持新鲜的秒数，选项渲染模式的计时器也接受 `minute` |
 | `@battery_revamped_detail_interval` | `60` | 剩余时间、瓦数、循环次数和健康度保持新鲜的秒数 |
 | `@battery_revamped_render` | `jobs` | `options` 读取已发布的选项，而不是运行 `#()` 调用；其他任何值都表示 `jobs` |
+| `@battery_revamped_medium` | `percentage icon icon_charge icon_status color_fg color_bg color_charge_fg color_charge_bg color_status_fg color_status_bg alert_icon remain estimate power_source` | 宽度在两个断点之间的客户端显示的占位符，或 `all`、`off` |
+| `@battery_revamped_compact` | `percentage icon icon_charge icon_status color_fg color_bg color_charge_fg color_charge_bg color_status_fg color_status_bg alert_icon` | 比较小的断点更窄的客户端显示的占位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 选择完整、中等和紧凑形式的两个宽度（列数），整个家族共用；`off` 保持完整形式 |
 | `@battery_revamped_history_size` | `16` | 为 `#{battery_sparkline}` 保留的读数个数 |
 | `@battery_revamped_low_threshold` | `20` | 放电时视为偏低的电量百分比 |
 | `@battery_revamped_critical_threshold` | `10` | 放电时视为危急的电量百分比 |

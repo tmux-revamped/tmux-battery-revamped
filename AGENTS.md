@@ -33,6 +33,7 @@ Guidance for anyone, human or agent, changing tmux-battery-revamped. What it is 
 
 - `apply` reads every setting and the stored reading with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends the binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status <name>)`, with the tool's path and every carried value quoted for a shell and every `#` and `%` doubled, since tmux reads the status line as a format and as a time format. In `options` mode it becomes `#{E:@battery_revamped_out_<name>}`, `apply` starts the daemon, and a status refresh starts no process. A render mode other than `options` means `jobs`. A string already rewritten is not written again, and the names it uses stay in `@battery_revamped_published`, so loading twice changes nothing.
+- Each placeholder that `@battery_revamped_medium` or `@battery_revamped_compact` drops is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; one every tier keeps is written bare. The defaults keep the charge, its icons and every colour and alert placeholder at every width, and the remaining time, the estimate and the power source at the medium one.
 - `status` makes one tmux read and one `date` call, and prints the stored reading at once. Only when the reading is older than `@battery_revamped_interval` and no reading is under way does it start one in the background through the shared cache module. A name that is no placeholder prints nothing and exits 0, as the bash dispatcher did; a missing name is a usage error.
 - A reading stores the charge and the state every time, and the remaining time, the watts, the cycles and the health only when `@battery_revamped_detail_interval` seconds have passed since they were last read. It then updates the drain rate, the sparkline history and the alert level, and everything is written in one tmux call.
 - The daemon is the shared ticker: it claims `@battery_revamped_ticker_pid`, reads and publishes every name in `@battery_revamped_published` in one tmux call per tick, sleeps for the interval, and ends when another process holds the claim or the server is gone. At the ticker's tick cap it starts itself again.
@@ -61,8 +62,9 @@ Guidance for anyone, human or agent, changing tmux-battery-revamped. What it is 
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-20:
+As of 2026-12-17:
 
+- No screen records the medium and compact forms a narrower client draws yet.
 - The screens are written and not recorded: `screens/hero.gif` and every still the README names do not exist until `make screens` runs on macOS.
 - Coverage has not been measured: bashcov was not run for this rewrite, so the 100 percent gate on macOS and Linux is unverified.
 - Only `make test` under the system `sh` and `make lint` ran for this rewrite. The shell matrix, `make test-linux` and the six toolsets have not run.

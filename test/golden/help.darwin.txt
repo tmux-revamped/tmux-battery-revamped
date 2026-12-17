@@ -32,6 +32,8 @@ reading:
   --detail-interval SECONDS     how long the remaining time, watts, cycles
                                 and health stay fresh
   --render MODE                 jobs or options
+  --medium NAMES                placeholders a medium-width client shows
+  --compact NAMES               placeholders a narrow client shows
   --history-size COUNT          readings kept for the sparkline
   --low-threshold PERCENT       charge that counts as low while discharging
   --critical-threshold PERCENT  charge that counts as critical
@@ -95,6 +97,22 @@ tmux options:
                                        cycles and health stay fresh
                                        (default 60)
   @battery_revamped_render             jobs or options (default jobs)
+  @battery_revamped_medium             placeholders a client between the two
+                                       breakpoints shows (default percentage
+                                       icon icon_charge icon_status color_fg
+                                       color_bg color_charge_fg
+                                       color_charge_bg color_status_fg
+                                       color_status_bg alert_icon remain
+                                       estimate power_source)
+  @battery_revamped_compact            placeholders a client below the lower
+                                       breakpoint shows (default percentage
+                                       icon icon_charge icon_status color_fg
+                                       color_bg color_charge_fg
+                                       color_charge_bg color_status_fg
+                                       color_status_bg alert_icon)
+  @revamped_breakpoints                the two widths in columns that pick
+                                       the full, medium and compact forms,
+                                       shared by the family (default 120 200)
   @battery_revamped_history_size       readings kept for the sparkline
                                        (default 16)
   @battery_revamped_low_threshold      percent that is low (default 20)
@@ -147,7 +165,11 @@ notes:
   placeholder reads a tmux option that a background process fills on every
   tick, so a status refresh starts no process. A tmux option set to
   nothing means its default; an icon, label or text set to off prints
-  nothing. A status name that is not a placeholder prints nothing.
+  nothing. A status name that is not a placeholder prints nothing. A client
+  narrower than the higher breakpoint shows only the placeholders --medium
+  names, and one narrower than the lower breakpoint only those --compact
+  names; all keeps every one, off none, and @revamped_breakpoints off shows
+  every placeholder at any width.
 
 examples:
   battery-revamped status percentage

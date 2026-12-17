@@ -19,7 +19,7 @@ BATTERY_REVAMPED_BATTERY_LOADED=1
 . "${REVAMPED_LIB}/notify.sh"
 
 battery_revamped_format() {
-  printf '%s\n' "${BATTERY_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${BATTERY_REVAMPED_LIVE}" '{ printf "%s#{@battery_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@battery_revamped_%s}", name[i] } }'
+  printf '%s\n' "${BATTERY_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${BATTERY_REVAMPED_LIVE}" '{ printf "%s#{@battery_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@battery_revamped_%s}", name[i] }; printf "\t#{@revamped_breakpoints}" }'
 }
 
 battery_revamped_resolve() {
@@ -38,6 +38,7 @@ battery_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -994,26 +995,12 @@ battery_revamped_plan_keys() {
 }
 
 battery_revamped_replaced() {
-  printf '%s\n' "$1" | BATTERY_REVAMPED_PUT="${BATTERY_REVAMPED_JOB}" awk -v mode="${BATTERY_REVAMPED_S_render}" -v kinds="${BATTERY_REVAMPED_METRICS}" '
-    BEGIN {
-      command = ENVIRON["BATTERY_REVAMPED_PUT"]
-      count = split(kinds, kind, " ")
-    }
-    {
-      line = $0
-      for (i = 1; i <= count; i++) {
-        holder = "#{battery_" kind[i] "}"
-        target = (mode == "options") ? "#{E:@battery_revamped_out_" kind[i] "}" : "#(" command " status " kind[i] ")"
-        done = ""
-        while ((at = index(line, holder)) > 0) {
-          done = done substr(line, 1, at - 1) target
-          line = substr(line, at + length(holder))
-        }
-        line = done line
-      }
-      print line
-    }
-  '
+  revamped_publish_breakpoints "${BATTERY_REVAMPED_S_breakpoints}"
+  if [ "${BATTERY_REVAMPED_S_render}" = options ]; then
+    revamped_publish_placeholders "$1" '#{battery_' "${BATTERY_REVAMPED_METRICS}" '#{E:@battery_revamped_out_' '}' "${BATTERY_REVAMPED_S_medium}" "${BATTERY_REVAMPED_S_compact}"
+    return
+  fi
+  revamped_publish_placeholders "$1" '#{battery_' "${BATTERY_REVAMPED_METRICS}" "#(${BATTERY_REVAMPED_JOB} status " ')' "${BATTERY_REVAMPED_S_medium}" "${BATTERY_REVAMPED_S_compact}"
 }
 
 battery_revamped_used() {

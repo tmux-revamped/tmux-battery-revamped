@@ -157,6 +157,15 @@ set -g @battery_revamped_render 'options'
 set -g @battery_revamped_fixed_width 'on'
 ```
 
+### ステータスの幅
+
+狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@battery_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@battery_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @battery_revamped_compact 'percentage color_fg'
+```
+
 ### 通知
 
 `@battery_revamped_notify` を `1` にすると、残量が低、危険、満充電になったときにデスクトップ通知を 1 回送ります。macOS では `osascript`、Linux では `notify-send` を使います。境目を越えるたびに 1 回だけ通知します。既定は `0` で、状態は常にステータスラインとカードに表示されます。
@@ -202,6 +211,9 @@ set -g @battery_revamped_fixed_width 'on'
 | `@battery_revamped_interval` | `15` | 電池残量と状態の読み取りが新しいとみなす秒数です。options 描画モードのティッカーでは `minute` も使えます |
 | `@battery_revamped_detail_interval` | `60` | 残り時間、ワット数、サイクル数、健全性が新しいとみなす秒数です |
 | `@battery_revamped_render` | `jobs` | `options` は `#()` を実行する代わりに公開されたオプションを読みます。それ以外の値は `jobs` を意味します |
+| `@battery_revamped_medium` | `percentage icon icon_charge icon_status color_fg color_bg color_charge_fg color_charge_bg color_status_fg color_status_bg alert_icon remain estimate power_source` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@battery_revamped_compact` | `percentage icon icon_charge icon_status color_fg color_bg color_charge_fg color_charge_bg color_status_fg color_status_bg alert_icon` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@battery_revamped_history_size` | `16` | `#{battery_sparkline}` のために保持する読み取りの数です |
 | `@battery_revamped_low_threshold` | `20` | 放電中に低いとみなす残量のパーセントです |
 | `@battery_revamped_critical_threshold` | `10` | 放電中に危険とみなす残量のパーセントです |

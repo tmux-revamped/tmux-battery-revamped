@@ -83,6 +83,12 @@ Seconds the remaining time, watts, cycles and health stay fresh. The default is 
 .B \-\-render value
 Jobs or options. The default is jobs.
 .TP
+.B \-\-medium value
+The placeholders, named without battery_ and separated by spaces, that a client between the two breakpoints shows; all keeps every one and off none. The default is percentage icon icon_charge icon_status color_fg color_bg color_charge_fg color_charge_bg color_status_fg color_status_bg alert_icon remain estimate power_source.
+.TP
+.B \-\-compact value
+The placeholders a client narrower than the lower breakpoint shows, in the same form. The default is percentage icon icon_charge icon_status color_fg color_bg color_charge_fg color_charge_bg color_status_fg color_status_bg alert_icon.
+.TP
 .B \-\-percentage\-format value
 Printf format of the charge. The default is %s%%.
 .TP
@@ -343,6 +349,9 @@ The family accent, when the tool's is unset.
 Turn colour off.
 .SH TMUX OPTIONS
 Every option above is read as the tmux option @battery_revamped_ followed by its name with underscores, such as @battery_revamped_popup_key, and the theme of every tmux\-revamped tool as @revamped_theme. The stored reading lives in @battery_revamped_percent, _status, _remain, _watts, _cycles, _health, _drain_rate and _history, with the time of each reading in options that end in _ts. apply records the placeholders the status line uses in @battery_revamped_published, the daemon writes each one to @battery_revamped_out_name and keeps its process id in @battery_revamped_ticker_pid.
+.TP
+.B @revamped_breakpoints
+The two rising widths in columns, shared by the family, at which a client switches from the compact to the medium and from the medium to the full form. off shows every placeholder at any width, and any other value keeps the default, 120 200.
 .SH EXIT STATUS
 0 on success, 1 on any failure.
 .SH SEE ALSO

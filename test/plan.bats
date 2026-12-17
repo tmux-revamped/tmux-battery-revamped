@@ -81,6 +81,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{battery_color_fg}#{battery_icon} #{battery_percentage}#[default] #{battery_remain} #{battery_alert_icon}'
   var status-left '#{battery_graph} #S'
 
@@ -99,6 +100,7 @@ settled() {
   local tool
   tool=$(tool_path)
   option popup_key off
+  var @revamped_breakpoints off
   var status-right '#{battery_percentage}#{battery_icon}#{battery_icon_charge}#{battery_icon_status}#{battery_color_fg}#{battery_color_bg}#{battery_color_charge_fg}#{battery_color_charge_bg}#{battery_color_status_fg}#{battery_color_status_bg}#{battery_graph}#{battery_remain}#{battery_charging_watts}#{battery_cycles}#{battery_health}#{battery_drain_rate}#{battery_estimate}#{battery_sparkline}#{battery_power_source}#{battery_alert_icon}'
 
   # Act
@@ -127,6 +129,7 @@ settled() {
   # Arrange
   option popup_key off
   option render options
+  var @revamped_breakpoints off
   var status-right '#{battery_color_fg}#{battery_percentage} | #{battery_remain}'
 
   # Act
@@ -135,6 +138,37 @@ settled() {
   # Assert
   [[ "${lines[0]}" == "set-option -gq status-right #{E:@battery_revamped_out_color_fg}#{E:@battery_revamped_out_percentage} | #{E:@battery_revamped_out_remain}" ]]
   [[ "${lines[1]}" == "set-option -gq @battery_revamped_published percentage color_fg remain" ]]
+}
+
+@test "plan - a placeholder the medium or compact tier drops is wrapped in the width conditional, and one every tier keeps is not" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option popup_key off
+  var status-right '#{battery_percentage} #{battery_remain} #{battery_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status percentage) #{?#{e|>=:#{client_width},200},#(${tool} status remain),#{?#{e|>=:#{client_width},120},#(${tool} status remain),}} #{?#{e|>=:#{client_width},200},#(${tool} status graph),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @battery_revamped_published percentage graph remain" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults" {
+  # Arrange
+  option popup_key off
+  option render options
+  option medium all
+  option compact graph
+  var @revamped_breakpoints '80 100'
+  var status-right '#{battery_percentage}#{battery_graph}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@battery_revamped_out_percentage},#{?#{e|>=:#{client_width},80},#{E:@battery_revamped_out_percentage},}}#{E:@battery_revamped_out_graph}" ]]
 }
 
 @test "plan - a render mode the plugin does not know means jobs" {

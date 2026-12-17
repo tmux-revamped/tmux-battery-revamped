@@ -25,6 +25,8 @@ _battery_revamped() {
     '--interval[seconds a reading stays fresh, or minute]:value:' \
     '--detail-interval[seconds the remaining time, watts, cycles and health stay fresh]:value:' \
     '--render[jobs or options]:value:(jobs options)' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '--percentage-format[printf format of the charge]:value:' \
     '--icons[ascii or nerd]:value:(ascii nerd)' \
     '--graph-width[cells of the charge bar]:value:' \

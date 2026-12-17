@@ -27,6 +27,7 @@ everything() {
 @test "entrypoint - loading binds the popup on M-b and turns the placeholder into its job, which shows the charge" {
   # Arrange
   local keys
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{battery_percentage} #{battery_remain} #{battery_power_source} end'
 
   # Act
@@ -39,6 +40,26 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/battery-revamped' status percentage) #('${ROOT}/bin/battery-revamped' status remain) #('${ROOT}/bin/battery-revamped' status power_source) end" ]]
   wait_for host_shows "77% 3:10 Bat end"
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  tmux set-option -g status-right '[#{battery_percentage}][#{battery_remain}][#{battery_cycles}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[77%][3:10][92]' 150 '[77%][3:10][]' 90 '[77%][][]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {
@@ -58,6 +79,7 @@ everything() {
 
 @test "entrypoint - the state icon, the graph, the watts, the cycles and the health reach the status line" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{battery_icon_status}#{battery_graph} #{battery_cycles} #{battery_health} end'
 
   # Act
@@ -155,6 +177,7 @@ everything() {
     *) tmux set-option -g "@battery_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @battery_revamped_render options
   tmux set-option -g status-right '#{battery_percentage} end'
 
@@ -165,7 +188,7 @@ everything() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@battery_revamped_out_percentage} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@battery_revamped_out_percentage},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {

@@ -157,6 +157,15 @@ set -g @battery_revamped_render 'options'
 set -g @battery_revamped_fixed_width 'on'
 ```
 
+### Status width
+
+A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@battery_revamped_medium` names; below the lower one, only those `@battery_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @battery_revamped_compact 'percentage color_fg'
+```
+
 ### Notifications
 
 With `@battery_revamped_notify` set to `1`, one desktop notification goes out when the charge enters low, critical or full: `osascript` on macOS and `notify-send` on Linux. Each crossing notifies once. The default is `0`, and the state always shows in the status line and the card.
@@ -202,6 +211,9 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 | `@battery_revamped_interval` | `15` | Seconds a charge and state reading stays fresh, or `minute` for the ticker of the options render mode |
 | `@battery_revamped_detail_interval` | `60` | Seconds the remaining time, watts, cycles and health stay fresh |
 | `@battery_revamped_render` | `jobs` | `options` reads published options instead of running `#()` calls; any other value means `jobs` |
+| `@battery_revamped_medium` | `percentage icon icon_charge icon_status color_fg color_bg color_charge_fg color_charge_bg color_status_fg color_status_bg alert_icon remain estimate power_source` | Placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@battery_revamped_compact` | `percentage icon icon_charge icon_status color_fg color_bg color_charge_fg color_charge_bg color_status_fg color_status_bg alert_icon` | Placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | The two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@battery_revamped_history_size` | `16` | Readings kept for `#{battery_sparkline}` |
 | `@battery_revamped_low_threshold` | `20` | Charge percent treated as low while discharging |
 | `@battery_revamped_critical_threshold` | `10` | Charge percent treated as critical while discharging |
