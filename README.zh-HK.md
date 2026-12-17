@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-battery-revamped</h1>
 
-# tmux-battery-revamped
+<div align="center">
 
 <strong>在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製。</strong>
 
@@ -40,7 +40,7 @@ $ battery-revamped status percentage
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | tmux | 3.2 或更高 | 家族共同的最低版本，也用於彈出視窗 |
 | gum | 可選 | `battery-revamped` 的選單、表格和顏色；沒有它時每個指令都輸出純文字 |
 | `osascript`、`notify-send` | 可選 | `@battery_revamped_notify` 為 `1` 時的桌面通知 |
@@ -48,7 +48,7 @@ $ battery-revamped status percentage
 它在 Linux 和 macOS 上執行，可使用 BSD、GNU、uutils 或 BusyBox 工具。每個數值都來自系統自帶的東西：
 
 | 數值 | Linux | macOS |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | 電量和狀態 | 第一個有可讀 `capacity` 的 `/sys/class/power_supply/BAT*`，然後是 `acpi` | `pmset` |
 | 剩餘時間 | `acpi`，然後由 `energy_now` 或 `charge_now` 計數器計算 | `pmset` |
 | 瓦數 | 目前功耗 `power_now` | `system_profiler`，充電器的額定瓦數 |
@@ -90,7 +90,7 @@ run-shell ~/.tmux/plugins/tmux-battery-revamped/battery-revamped.tmux
 本插件顯示手提電腦電池的電量，以及狀態、剩餘時間、瓦數、循環次數、健康度、下降速度、估算和最近電量的迷你圖。狀態列顯示 tmux 已經儲存的值，背景讀取負責更新它。
 
 | 佔位符 | 輸出 |
-|:-----|:-----|
+| :----- | :----- |
 | `#{battery_percentage}` | 電量，例如 `83%` |
 | `#{battery_icon}` | 目前電量級別的圖示 |
 | `#{battery_icon_charge}` | 與 `#{battery_icon}` 相同的圖示 |
@@ -130,7 +130,7 @@ set -g status-right '#{battery_color_status_fg}#{battery_icon_status} #{battery_
 `@battery_revamped_<metric>_label` 在某個指標的值非空時，在它前面列印一個圖示或詞。`@battery_revamped_icons` 設為 `nerd` 時，下面每個指標前都有 Nerd Font 字形標籤。指標自己的標籤優先於這組字形；在 tmux 中設為空的標籤表示預設值，所以字形保留。把標籤設為 `off`，就既不顯示標籤也不顯示字形。`off` 也能隱藏任何圖示或文字選項，例如 `@battery_revamped_low_icon` 或 `@battery_revamped_graph_full`。預設的 `ascii` 不加標籤。
 
 | 指標 | `nerd` 字形 |
-|:-----|:-----|
+| :----- | :----- |
 | `percentage` | U+F0079 |
 | `graph` | U+F07B1 |
 | `remain` | U+F051F |
@@ -146,7 +146,7 @@ set -g status-right '#{battery_color_status_fg}#{battery_icon_status} #{battery_
 
 ### 電量前後的文字
 
-`@battery_revamped_before` 和 `@battery_revamped_after` 只在 `#{battery_percentage}` 有輸出時，把文字放在它前後。其中 `{icon}` 變為電量圖示，`{color}` 變為去掉 `#[fg=` 包裝的電量級別顏色，所以 `#[fg={color}]{icon} ` 會給圖示着色。
+`@battery_revamped_before` 和 `@battery_revamped_after` 只在 `#{battery_percentage}` 有輸出時，把文字放在它前後。其中 `{icon}` 變為電量圖示，`{color}` 變為去掉 `#[fg=` 包裝的電量級別顏色，所以 `#[fg={color}]{icon}` 會給圖示着色。
 
 ### 繪製模式
 
@@ -166,7 +166,7 @@ set -g @battery_revamped_fixed_width 'on'
 顏色選項預設為空，所以設定之前顏色佔位符不輸出任何內容。下面的配色把級別 1 至 3 對應為紅色，4 至 6 為黃色，7 和 8 為綠色：
 
 | 主題 | 低 | 中 | 高 |
-|:-----|:-----|:-----|:-----|
+| :----- | :----- | :----- | :----- |
 | Catppuccin Mocha | `#f38ba8` | `#f9e2af` | `#a6e3a1` |
 | Dracula | `#ff5555` | `#f1fa8c` | `#50fa7b` |
 | Nord | `#bf616a` | `#ebcb8b` | `#a3be8c` |
@@ -177,7 +177,7 @@ set -g @battery_revamped_fixed_width 'on'
 每個值按級別放進樣式，例如 `set -g @battery_revamped_charge_tier1_fg_color '#[fg=#f38ba8]'`。各狀態也用 `@battery_revamped_status_<state>_fg_color` 採用相同的樣式。
 
 | 指令 | 作用 |
-|:-----|:-----|
+| :----- | :----- |
 | `battery-revamped apply` | 立即綁定彈出視窗按鍵並填充佔位符；tmux 載入插件時由入口腳本執行 |
 | `battery-revamped list` | 列出 `apply` 會發送的每條指令，不做任何更改；`--json` 輸出一個物件 |
 | `battery-revamped status NAME` | 輸出一個佔位符，例如 `percentage`、`remain` 或 `graph`；狀態列執行它；不是佔位符的名稱不輸出任何內容 |
@@ -198,7 +198,7 @@ set -g @battery_revamped_fixed_width 'on'
 ### 讀取和警報
 
 | 選項 | 預設 | 含義 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_interval` | `15` | 電量和狀態讀數保持新鮮的秒數，選項繪製模式的計時器也接受 `minute` |
 | `@battery_revamped_detail_interval` | `60` | 剩餘時間、瓦數、循環次數和健康度保持新鮮的秒數 |
 | `@battery_revamped_render` | `jobs` | `options` 讀取已發布的選項，而不是執行 `#()` 呼叫；其他任何值都表示 `jobs` |
@@ -212,7 +212,7 @@ set -g @battery_revamped_fixed_width 'on'
 ### 圖示和顏色
 
 | 選項 | 預設 | 含義 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_icons` | `ascii` | `nerd` 為八個級別使用 Nerd Font 電池字形，並帶有充電變體，同時給每個指標加標籤；級別圖示選項仍然優先 |
 | `@battery_revamped_charge_tier{1..8}_icon` | `▁` to `█` | 每個電量級別的圖示，級別 1 最低 |
 | `@battery_revamped_charge_tier{1..8}_{fg,bg}_color` | 空 | 每個電量級別的顏色，例如 `#[fg=green]` |
@@ -224,7 +224,7 @@ set -g @battery_revamped_fixed_width 'on'
 ### 格式和標籤
 
 | 選項 | 預設 | 含義 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_percentage_format` | `%s%%` | 電量的 printf 格式 |
 | `@battery_revamped_remain_format` | `%s` | 兩個剩餘時間佔位符共用的 printf 格式 |
 | `@battery_revamped_watts_format` | `%sW` | 瓦數的 printf 格式 |
@@ -243,7 +243,7 @@ set -g @battery_revamped_fixed_width 'on'
 ### 彈出視窗
 
 | 選項 | 預設 | 含義 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_popup_key` | `M-b` | 開啟卡片彈出視窗的前綴按鍵。`off` 表示不綁定 |
 | `@battery_revamped_popup_width` | `44` | 彈出視窗闊度 |
 | `@battery_revamped_popup_height` | `16` | 彈出視窗高度 |
@@ -253,7 +253,7 @@ set -g @battery_revamped_fixed_width 'on'
 插件自己寫入這些選項，請勿設定它們。
 
 | 選項 | 儲存的內容 |
-|:-----|:-----|
+| :----- | :----- |
 | `@battery_revamped_published` | 狀態列使用的指標，在載入時記錄，使 options 模式只寫入這些 |
 | `@battery_revamped_out_<metric>` | options 模式下每個指標的繪製結果 |
 | `@battery_revamped_ticker_pid` | options 模式背景進程的進程號 |
@@ -265,7 +265,7 @@ set -g @battery_revamped_fixed_width 'on'
 ## 按鍵綁定
 
 | 按鍵 | 動作 | 預設 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-b` | 在彈出視窗中開啟已儲存讀數的卡片，按任意鍵關閉 | 已綁定 |
 
 `@battery_revamped_popup_key` 可指定另一個按鍵，`off` 表示不綁定。預設按鍵已被其他綁定佔用時會被放過，`battery-revamped doctor` 會說明。
@@ -326,7 +326,7 @@ tmux 載入插件時，[`battery-revamped.tmux`](battery-revamped.tmux) 執行�
 <td width="50%" valign="top"><img src="screens/state-unknown.png" alt="battery-revamped: 未知狀態"><br><sub>未知狀態，來自 <code>features.tape</code></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screens/status-icons.png" alt="battery-revamped: @battery_revamped_status_<state>_icon 及其顏色"><br><sub><code>@battery_revamped_status_<state>_icon</code> 及其顏色，來自 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/status-icons.png" alt="battery-revamped: @battery_revamped_status_<state>_icon 及其顏色"><br><sub><code>@battery_revamped_status_&lt;state&gt;_icon</code> 及其顏色，來自 <code>features.tape</code></sub></td>
 <td width="50%" valign="top"><img src="screens/status-colors.png" alt="battery-revamped: #{battery_color_status_fg} 和 #{battery_color_status_bg}"><br><sub><code>#{battery_color_status_fg}</code> 和 <code>#{battery_color_status_bg}</code>，來自 <code>features.tape</code></sub></td>
 </tr>
 <tr>
@@ -411,19 +411,19 @@ tmux 載入插件時，[`battery-revamped.tmux`](battery-revamped.tmux) 執行�
 插件是 POSIX `sh`。CI 在下面每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:-----|:-----|
+| :----- | :----- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統自帶的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-----|:-----|
+| :----- | :----- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系統自帶的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:-----|:-----|
+| :----- | :----- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -450,7 +450,7 @@ tmux 載入插件時，[`battery-revamped.tmux`](battery-revamped.tmux) 執行�
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | **本插件**，在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |
@@ -478,4 +478,3 @@ tmux 載入插件時，[`battery-revamped.tmux`](battery-revamped.tmux) 執行�
 | [`tmux-weather-revamped`](https://github.com/tmux-revamped/tmux-weather-revamped) | 在背景從 wttr.in 取得天氣並顯示在狀態列，狀態列毋須等待 |
 
 <!-- family:end -->
-

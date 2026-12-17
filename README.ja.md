@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-battery-revamped</h1>
 
-# tmux-battery-revamped
+<div align="center">
 
 <strong>tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません。</strong>
 
@@ -40,7 +40,7 @@ $ battery-revamped status percentage
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。ポップアップにも必要です |
 | gum | 任意 | `battery-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
 | `osascript`、`notify-send` | 任意 | `@battery_revamped_notify` が `1` のときのデスクトップ通知 |
@@ -48,7 +48,7 @@ $ battery-revamped status percentage
 Linux と macOS で、BSD、GNU、uutils、BusyBox のいずれのツールでも動作します。各値は OS に付属するものから取得します。
 
 | 値 | Linux | macOS |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | 残量と状態 | `capacity` を読める最初の `/sys/class/power_supply/BAT*`、次に `acpi` | `pmset` |
 | 残り時間 | `acpi`、次に `energy_now` か `charge_now` のカウンターからの計算 | `pmset` |
 | ワット数 | 現在の消費電力 `power_now` | `system_profiler`、充電器の定格ワット数 |
@@ -90,7 +90,7 @@ run-shell ~/.tmux/plugins/tmux-battery-revamped/battery-revamped.tmux
 このプラグインは、ノート PC の電池残量を、状態、残り時間、ワット数、サイクル数、健全性、減少率、見積もり、最近の残量のスパークラインとともに表示します。ステータスラインは tmux がすでに持っている値を表示し、バックグラウンドの読み取りがそれを更新します。
 
 | プレースホルダー | 出力 |
-|:-----|:-----|
+| :----- | :----- |
 | `#{battery_percentage}` | 電池残量で、たとえば`83%`です |
 | `#{battery_icon}` | 現在の残量段階のアイコンです |
 | `#{battery_icon_charge}` | `#{battery_icon}` と同じアイコンです |
@@ -130,7 +130,7 @@ set -g status-right '#{battery_color_status_fg}#{battery_icon_status} #{battery_
 `@battery_revamped_<metric>_label` は、値が空でないときだけ、1 つの指標の前にアイコンや語を表示します。`@battery_revamped_icons` を `nerd` にすると、下の各指標に Nerd Font の記号のラベルが付きます。指標ごとのラベルはこのセットより優先されます。tmux で空にしたラベルは既定値を意味するので記号は残ります。ラベルも記号も出さないには、ラベルを `off` にします。`off` は `@battery_revamped_low_icon` や `@battery_revamped_graph_full` など、どのアイコンやテキストのオプションも隠します。既定の `ascii` はラベルを付けません。
 
 | 指標 | `nerd` の記号 |
-|:-----|:-----|
+| :----- | :----- |
 | `percentage` | U+F0079 |
 | `graph` | U+F07B1 |
 | `remain` | U+F051F |
@@ -146,7 +146,7 @@ set -g status-right '#{battery_color_status_fg}#{battery_icon_status} #{battery_
 
 ### 残量の前後
 
-`@battery_revamped_before` と `@battery_revamped_after` は、`#{battery_percentage}` が表示されるときだけ、その前後に文字を置きます。中の `{icon}` は残量アイコン、`{color}` は `#[fg=` の包みを外した残量段階の色になるので、`#[fg={color}]{icon} ` でアイコンに色が付きます。
+`@battery_revamped_before` と `@battery_revamped_after` は、`#{battery_percentage}` が表示されるときだけ、その前後に文字を置きます。中の `{icon}` は残量アイコン、`{color}` は `#[fg=` の包みを外した残量段階の色になるので、`#[fg={color}]{icon}` でアイコンに色が付きます。
 
 ### 描画モード
 
@@ -166,7 +166,7 @@ set -g @battery_revamped_fixed_width 'on'
 色のオプションは既定で空なので、設定するまで色のプレースホルダーは何も表示しません。次のパレットは、段階 1 から 3 を赤、4 から 6 を黄、7 と 8 を緑に割り当てます。
 
 | テーマ | 低 | 中 | 高 |
-|:-----|:-----|:-----|:-----|
+| :----- | :----- | :----- | :----- |
 | Catppuccin Mocha | `#f38ba8` | `#f9e2af` | `#a6e3a1` |
 | Dracula | `#ff5555` | `#f1fa8c` | `#50fa7b` |
 | Nord | `#bf616a` | `#ebcb8b` | `#a3be8c` |
@@ -177,7 +177,7 @@ set -g @battery_revamped_fixed_width 'on'
 各値は段階ごとにスタイルに入れます。たとえば `set -g @battery_revamped_charge_tier1_fg_color '#[fg=#f38ba8]'` です。状態にも `@battery_revamped_status_<state>_fg_color` で同じスタイルを使えます。
 
 | コマンド | 動作 |
-|:-----|:-----|
+| :----- | :----- |
 | `battery-revamped apply` | ポップアップのキーをバインドしてプレースホルダーを今すぐ埋めます。tmux がプラグインを読み込むときにエントリポイントが実行します |
 | `battery-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` は 1 つのオブジェクトを出力します |
 | `battery-revamped status NAME` | `percentage`、`remain`、`graph` などのプレースホルダーを 1 つ表示します。ステータスラインが実行します。プレースホルダーでない名前は何も表示しません |
@@ -198,7 +198,7 @@ set -g @battery_revamped_fixed_width 'on'
 ### 読み取りと警告
 
 | オプション | 既定値 | 意味 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_interval` | `15` | 電池残量と状態の読み取りが新しいとみなす秒数です。options 描画モードのティッカーでは `minute` も使えます |
 | `@battery_revamped_detail_interval` | `60` | 残り時間、ワット数、サイクル数、健全性が新しいとみなす秒数です |
 | `@battery_revamped_render` | `jobs` | `options` は `#()` を実行する代わりに公開されたオプションを読みます。それ以外の値は `jobs` を意味します |
@@ -212,7 +212,7 @@ set -g @battery_revamped_fixed_width 'on'
 ### アイコンと色
 
 | オプション | 既定値 | 意味 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_icons` | `ascii` | `nerd` は 8 段階に充電中の変種を含む Nerd Font の電池記号を使い、すべての指標にラベルを付けます。段階ごとのアイコンのオプションが優先されます |
 | `@battery_revamped_charge_tier{1..8}_icon` | `▁` to `█` | 各残量段階のアイコンです。段階 1 が最も低い段階です |
 | `@battery_revamped_charge_tier{1..8}_{fg,bg}_color` | 空 | 各残量段階の色で、たとえば`#[fg=green]`です |
@@ -224,7 +224,7 @@ set -g @battery_revamped_fixed_width 'on'
 ### 書式とラベル
 
 | オプション | 既定値 | 意味 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_percentage_format` | `%s%%` | 残量の printf 書式です |
 | `@battery_revamped_remain_format` | `%s` | 2 つの残り時間プレースホルダーの printf 書式です |
 | `@battery_revamped_watts_format` | `%sW` | ワット数の printf 書式です |
@@ -243,7 +243,7 @@ set -g @battery_revamped_fixed_width 'on'
 ### ポップアップ
 
 | オプション | 既定値 | 意味 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_popup_key` | `M-b` | カードのポップアップを開くプレフィックスキーです。`off` は何もバインドしません |
 | `@battery_revamped_popup_width` | `44` | ポップアップの幅です |
 | `@battery_revamped_popup_height` | `16` | ポップアップの高さです |
@@ -253,7 +253,7 @@ set -g @battery_revamped_fixed_width 'on'
 プラグインがこれらのオプションを自分で書き込みます。設定しないでください。
 
 | オプション | 保持する内容 |
-|:-----|:-----|
+| :----- | :----- |
 | `@battery_revamped_published` | ステータスラインが使う指標です。読み込み時に記録するので、options モードはそれだけを書き込みます |
 | `@battery_revamped_out_<metric>` | options モードでの各指標の描画結果です |
 | `@battery_revamped_ticker_pid` | options モードのバックグラウンドプロセスのプロセス ID です |
@@ -265,7 +265,7 @@ set -g @battery_revamped_fixed_width 'on'
 ## キーバインド
 
 | キー | 動作 | 既定 |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-b` | 保存済みの読み取りのカードをポップアップに開きます。どのキーでも閉じます | バインド済み |
 
 `@battery_revamped_popup_key` で別のキーを指定でき、`off` はバインドしません。既定のキーはすでにほかのバインドが使っている場合は使わずに残され、`battery-revamped doctor` が知らせます。
@@ -326,7 +326,7 @@ tmux がプラグインを読み込むとき、[`battery-revamped.tmux`](battery
 <td width="50%" valign="top"><img src="screens/state-unknown.png" alt="battery-revamped: 不明な状態"><br><sub>不明な状態、<code>features.tape</code> から</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screens/status-icons.png" alt="battery-revamped: @battery_revamped_status_<state>_icon とその色"><br><sub><code>@battery_revamped_status_<state>_icon</code> とその色、<code>features.tape</code> から</sub></td>
+<td width="50%" valign="top"><img src="screens/status-icons.png" alt="battery-revamped: @battery_revamped_status_<state>_icon とその色"><br><sub><code>@battery_revamped_status_&lt;state&gt;_icon</code> とその色、<code>features.tape</code> から</sub></td>
 <td width="50%" valign="top"><img src="screens/status-colors.png" alt="battery-revamped: #{battery_color_status_fg} と #{battery_color_status_bg}"><br><sub><code>#{battery_color_status_fg}</code> と <code>#{battery_color_status_bg}</code>、<code>features.tape</code> から</sub></td>
 </tr>
 <tr>
@@ -411,19 +411,19 @@ tmux がプラグインを読み込むとき、[`battery-revamped.tmux`](battery
 プラグインは POSIX `sh` です。CI は次の各行ですべてのスイートを実行します。
 
 | シェル | 状態 |
-|:-----|:-----|
+| :----- | :----- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-----|:-----|
+| :----- | :----- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で動作します |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で動作します |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:-----|:-----|
+| :----- | :----- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` を実行します |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を警告ゼロで実行します |
 | `make test` | システムの `sh` で bats のスイートを実行します |
@@ -450,7 +450,7 @@ macOS では、`brew bundle` が [`Brewfile`](Brewfile) からこれらのター
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | **このプラグイン**、tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |
@@ -478,4 +478,3 @@ macOS では、`brew bundle` が [`Brewfile`](Brewfile) からこれらのター
 | [`tmux-weather-revamped`](https://github.com/tmux-revamped/tmux-weather-revamped) | wttr.inの天気をバックグラウンドで取得し、ステータスバーを待たせずに表示します |
 
 <!-- family:end -->
-

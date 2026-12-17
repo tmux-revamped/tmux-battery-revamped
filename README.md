@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-battery-revamped</h1>
 
-# tmux-battery-revamped
+<div align="center">
 
 <strong>Battery status for your tmux status bar, without ever blocking the status render.</strong>
 
@@ -40,7 +40,7 @@ $ battery-revamped status percentage
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | tmux | 3.2 or later | the family floor, and the popup |
 | gum | optional | the menu, tables and colours of `battery-revamped`; without it every command prints plain text |
 | `osascript`, `notify-send` | optional | desktop notifications, when `@battery_revamped_notify` is `1` |
@@ -48,7 +48,7 @@ $ battery-revamped status percentage
 It runs on Linux and macOS with BSD, GNU, uutils or BusyBox tools. Each figure comes from something the OS ships:
 
 | Figure | Linux | macOS |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | Charge and state | the first `/sys/class/power_supply/BAT*` with a `capacity`, then `acpi` | `pmset` |
 | Remaining time | `acpi`, then computed from the `energy_now` or `charge_now` counters | `pmset` |
 | Watts | `power_now`, the current draw | `system_profiler`, the charger's rated wattage |
@@ -90,7 +90,7 @@ Set `status-left` or `status-right` before the plugin loads. The plugin replaces
 The plugin shows the charge of the laptop battery with its state, remaining time, watts, cycle count, health, drain rate, an estimate and a sparkline of the recent charge. The status line prints a value tmux already holds, and a background reading refreshes it.
 
 | Placeholder | Output |
-|:-----|:-----|
+| :----- | :----- |
 | `#{battery_percentage}` | The charge, for example `83%` |
 | `#{battery_icon}` | The icon of the current charge tier |
 | `#{battery_icon_charge}` | The same icon as `#{battery_icon}` |
@@ -130,7 +130,7 @@ The same example, with a few more options, is in [examples/status-right.tmux.con
 `@battery_revamped_<metric>_label` prints an icon or word before one metric, only when its value is not empty. `@battery_revamped_icons` set to `nerd` labels every metric below with a Nerd Font glyph. A metric's own label wins over the set, and a label set to nothing in tmux means the default, so the glyph stays; set a label to `off` to show neither a label nor the glyph. `off` also hides any icon or text option, such as `@battery_revamped_low_icon` or `@battery_revamped_graph_full`. The default, `ascii`, adds no labels.
 
 | Metric | `nerd` glyph |
-|:-----|:-----|
+| :----- | :----- |
 | `percentage` | U+F0079 |
 | `graph` | U+F07B1 |
 | `remain` | U+F051F |
@@ -146,7 +146,7 @@ The same example, with a few more options, is in [examples/status-right.tmux.con
 
 ### Around the charge
 
-`@battery_revamped_before` and `@battery_revamped_after` put text around `#{battery_percentage}`, only when it prints. In them `{icon}` becomes the charge icon and `{color}` the colour of the charge tier, with the `#[fg=` wrapper taken off, so `#[fg={color}]{icon} ` colours the icon.
+`@battery_revamped_before` and `@battery_revamped_after` put text around `#{battery_percentage}`, only when it prints. In them `{icon}` becomes the charge icon and `{color}` the colour of the charge tier, with the `#[fg=` wrapper taken off, so `#[fg={color}]{icon}` colours the icon.
 
 ### Render mode
 
@@ -166,7 +166,7 @@ With `@battery_revamped_notify` set to `1`, one desktop notification goes out wh
 The colour options are empty by default, so the colour placeholders print nothing until you set them. These palettes map tiers 1 to 3 to red, 4 to 6 to yellow and 7 and 8 to green:
 
 | Theme | Low | Medium | High |
-|:-----|:-----|:-----|:-----|
+| :----- | :----- | :----- | :----- |
 | Catppuccin Mocha | `#f38ba8` | `#f9e2af` | `#a6e3a1` |
 | Dracula | `#ff5555` | `#f1fa8c` | `#50fa7b` |
 | Nord | `#bf616a` | `#ebcb8b` | `#a3be8c` |
@@ -177,7 +177,7 @@ The colour options are empty by default, so the colour placeholders print nothin
 Each value goes in a style, such as `set -g @battery_revamped_charge_tier1_fg_color '#[fg=#f38ba8]'`, for each tier. The states take the same styles under `@battery_revamped_status_<state>_fg_color`.
 
 | Command | What it does |
-|:-----|:-----|
+| :----- | :----- |
 | `battery-revamped apply` | Binds the popup key and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `battery-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `battery-revamped status NAME` | Prints one placeholder, such as `percentage`, `remain` or `graph`; the status line runs it; a name that is no placeholder prints nothing |
@@ -198,7 +198,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Reading and alerts
 
 | Option | Default | Meaning |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_interval` | `15` | Seconds a charge and state reading stays fresh, or `minute` for the ticker of the options render mode |
 | `@battery_revamped_detail_interval` | `60` | Seconds the remaining time, watts, cycles and health stay fresh |
 | `@battery_revamped_render` | `jobs` | `options` reads published options instead of running `#()` calls; any other value means `jobs` |
@@ -212,7 +212,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Icons and colours
 
 | Option | Default | Meaning |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_icons` | `ascii` | `nerd` uses Nerd Font battery glyphs for the eight tiers, with charging variants, and labels every metric; a tier icon option still wins |
 | `@battery_revamped_charge_tier{1..8}_icon` | `▁` to `█` | Icon of each charge tier, tier 1 is the lowest |
 | `@battery_revamped_charge_tier{1..8}_{fg,bg}_color` | empty | Colours of each charge tier, such as `#[fg=green]` |
@@ -224,7 +224,7 @@ Every option is also a command option with dashes, such as `--interval 2`, and a
 ### Formats and labels
 
 | Option | Default | Meaning |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_percentage_format` | `%s%%` | printf format for the charge |
 | `@battery_revamped_remain_format` | `%s` | printf format for both remaining-time placeholders |
 | `@battery_revamped_watts_format` | `%sW` | printf format for the watts |
@@ -243,7 +243,7 @@ A metric that takes a label and a width is `percentage`, `graph`, `remain`, `cha
 ### Popup
 
 | Option | Default | Meaning |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `@battery_revamped_popup_key` | `M-b` | Prefix key that opens the card popup. `off` binds nothing |
 | `@battery_revamped_popup_width` | `44` | Popup width |
 | `@battery_revamped_popup_height` | `16` | Popup height |
@@ -253,7 +253,7 @@ A metric that takes a label and a width is `percentage`, `graph`, `remain`, `cha
 The plugin writes these options itself. Do not set them.
 
 | Option | Holds |
-|:-----|:-----|
+| :----- | :----- |
 | `@battery_revamped_published` | The metrics the status line uses, recorded at load so options mode writes only those |
 | `@battery_revamped_out_<metric>` | The rendered value of each metric in options mode |
 | `@battery_revamped_ticker_pid` | The process id of the options-mode background process |
@@ -265,7 +265,7 @@ The plugin writes these options itself. Do not set them.
 ## Key bindings
 
 | Key | Action | Default |
-|:-----|:-----|:-----|
+| :----- | :----- | :----- |
 | `prefix + M-b` | Opens the card of the stored reading in a popup, and any key closes it | Bound |
 
 `@battery_revamped_popup_key` names another key, and `off` binds none. The default key is left alone when something else already holds it, and `battery-revamped doctor` says so.
@@ -326,7 +326,7 @@ Notifications go out once per crossing into low, critical or full, through the s
 <td width="50%" valign="top"><img src="screens/state-unknown.png" alt="battery-revamped: The unknown state"><br><sub>The unknown state, from <code>features.tape</code></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screens/status-icons.png" alt="battery-revamped: @battery_revamped_status_<state>_icon and its colour"><br><sub><code>@battery_revamped_status_<state>_icon</code> and its colour, from <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/status-icons.png" alt="battery-revamped: @battery_revamped_status_<state>_icon and its colour"><br><sub><code>@battery_revamped_status_&lt;state&gt;_icon</code> and its colour, from <code>features.tape</code></sub></td>
 <td width="50%" valign="top"><img src="screens/status-colors.png" alt="battery-revamped: #{battery_color_status_fg} and #{battery_color_status_bg}"><br><sub><code>#{battery_color_status_fg}</code> and <code>#{battery_color_status_bg}</code>, from <code>features.tape</code></sub></td>
 </tr>
 <tr>
@@ -411,19 +411,19 @@ The recordings run the real plugin and tmux. Small scripts stand in for `pmset`,
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:-----|:-----|
+| :----- | :----- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-----|:-----|
+| :----- | :----- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:-----|:-----|
+| :----- | :----- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -450,7 +450,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | **this plugin**, Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |
@@ -478,4 +478,3 @@ A defect found in one member is hunted across all of them before the fix is call
 | [`tmux-weather-revamped`](https://github.com/tmux-revamped/tmux-weather-revamped) | Weather for the tmux status bar from wttr.in, fetched in the background so the status line never waits |
 
 <!-- family:end -->
-
