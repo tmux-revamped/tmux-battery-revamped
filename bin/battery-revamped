@@ -53,9 +53,11 @@ battery-revamped - battery charge, state and health in the status bar
 usage:
   battery-revamped apply        bind the key and fill the placeholders
   battery-revamped list         print what apply would send to tmux
-  battery-revamped status NAME  print one placeholder: percentage, icon,
-                                icon_charge, icon_status, color_fg, color_bg,
-                                color_charge_fg, color_charge_bg,
+  battery-revamped status NAME [FORM]
+                                print one placeholder, in its medium or
+                                compact FORM when one is given: percentage,
+                                icon, icon_charge, icon_status, color_fg,
+                                color_bg, color_charge_fg, color_charge_bg,
                                 color_status_fg, color_status_bg, graph,
                                 remain, charging_watts, cycles, health,
                                 drain_rate, estimate, sparkline,
@@ -402,7 +404,7 @@ battery_revamped_popup_card() {
 
 battery_revamped_status_command() {
   case " ${BATTERY_REVAMPED_METRICS} " in
-  *" ${1:-} "*) battery_revamped_status "$1" ;;
+  *" ${1:-} "*) battery_revamped_status "$1" "${2:-}" ;;
   *) [ -n "${1:-}" ] || battery_revamped_usage "no placeholder given" ;;
   esac
 }
@@ -536,7 +538,7 @@ battery_revamped_run() {
   [ -z "${battery_revamped_json}" ] || [ "${1:-}" = list ] || battery_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) battery_revamped_apply ;;
-  status) battery_revamped_status_command "${2:-}" ;;
+  status) battery_revamped_status_command "${2:-}" "${3:-}" ;;
   popup) battery_revamped_popup ;;
   daemon) battery_revamped_daemon_command ;;
   *)

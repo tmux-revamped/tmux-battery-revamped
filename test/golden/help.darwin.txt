@@ -4,9 +4,11 @@ battery-revamped - battery charge, state and health in the status bar
 usage:
   battery-revamped apply        bind the key and fill the placeholders
   battery-revamped list         print what apply would send to tmux
-  battery-revamped status NAME  print one placeholder: percentage, icon,
-                                icon_charge, icon_status, color_fg, color_bg,
-                                color_charge_fg, color_charge_bg,
+  battery-revamped status NAME [FORM]
+                                print one placeholder, in its medium or
+                                compact FORM when one is given: percentage,
+                                icon, icon_charge, icon_status, color_fg,
+                                color_bg, color_charge_fg, color_charge_bg,
                                 color_status_fg, color_status_bg, graph,
                                 remain, charging_watts, cycles, health,
                                 drain_rate, estimate, sparkline,

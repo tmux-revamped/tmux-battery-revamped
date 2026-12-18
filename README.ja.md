@@ -159,7 +159,7 @@ set -g @battery_revamped_fixed_width 'on'
 
 ### ステータスの幅
 
-狭いクライアントは主な数値を表すプレースホルダーだけを残すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@battery_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@battery_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形ではラベルと余白を省き、コンパクトの形では残り時間と見積もりを時間数(例:`2h`、1時間未満は`<1h`)に、電源を頭文字に、ワット数を数値と`W`に、グラフとスパークラインを5点に縮めます。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@battery_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@battery_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -189,7 +189,7 @@ set -g @battery_revamped_compact 'percentage color_fg'
 | :----- | :----- |
 | `battery-revamped apply` | ポップアップのキーをバインドしてプレースホルダーを今すぐ埋めます。tmux がプラグインを読み込むときにエントリポイントが実行します |
 | `battery-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` は 1 つのオブジェクトを出力します |
-| `battery-revamped status NAME` | `percentage`、`remain`、`graph` などのプレースホルダーを 1 つ表示します。ステータスラインが実行します。プレースホルダーでない名前は何も表示しません |
+| `battery-revamped status NAME [FORM]` | `percentage`、`remain`、`graph` などのプレースホルダーを 1 つ表示します。`medium` または `compact` を付けるとその形で表示します。ステータスラインが実行します。プレースホルダーでない名前は何も表示しません |
 | `battery-revamped refresh` | 電池を今すぐ読み取り、現在の状態を伝えます |
 | `battery-revamped card` | 保存済みの読み取りを 1 つの値につき 1 行で表示します。何も保存されていなければ先に電池を読み取ります |
 | `battery-revamped popup` | tmux のポップアップでカードを開きます。ポップアップのキーが実行します |

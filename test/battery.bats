@@ -247,6 +247,112 @@ source "${BATS_TEST_DIRNAME:-.}/battery_helpers.bash"
   [[ "${output}" == "[Cell]" ]]
 }
 
+@test "battery - the medium form prints the value with no label and no padding" {
+  # Arrange
+  sampled 55
+  option percentage_label 'bat:'
+  option fixed_width on
+
+  # Act
+  tool status percentage medium
+
+  # Assert
+  [[ "${output}" == "55%" ]]
+}
+
+@test "battery - the compact form cuts the remaining time to its hours, and under an hour to <1h" {
+  # Arrange
+  sampled 55
+  option remain 2:14
+  tool status remain compact
+  [[ "${output}" == "2h" ]]
+  option remain 0:45
+
+  # Act
+  tool status remain compact
+
+  # Assert
+  [[ "${output}" == "<1h" ]]
+}
+
+@test "battery - the compact form cuts the estimate to its hours" {
+  # Arrange
+  sampled 50 1000000 discharging
+  option drain_rate 25.0
+
+  # Act
+  tool status estimate compact
+
+  # Assert
+  [[ "${output}" == "2h" ]]
+}
+
+@test "battery - the compact form cuts the power source to its first letter" {
+  # Arrange
+  sampled 50 1000000 discharging
+  option source_battery_label Cell
+
+  # Act
+  tool status power_source compact
+
+  # Assert
+  [[ "${output}" == "C" ]]
+}
+
+@test "battery - the compact form cuts the watts to the figure and W" {
+  # Arrange
+  sampled 50
+  option watts 45
+  option watts_format 'drawing %s watts'
+
+  # Act
+  tool status charging_watts compact
+
+  # Assert
+  [[ "${output}" == "45W" ]]
+}
+
+@test "battery - the compact form of the sparkline draws only the last five charges" {
+  # Arrange
+  sampled 50
+  option history "10,20,30,40,50,60,70"
+
+  # Act
+  tool status sparkline compact
+
+  # Assert
+  [[ "${output}" == $'\xe2\x96\x83\xe2\x96\x83\xe2\x96\x84\xe2\x96\x85\xe2\x96\x85' ]]
+}
+
+@test "battery - the compact form of the graph is five cells, or fewer when the graph is narrower" {
+  # Arrange
+  sampled 50
+  option graph_full "#"
+  option graph_empty "-"
+  option graph_width 10
+  tool status graph compact
+  [[ "${output}" == "###--" ]]
+  option graph_width 3
+
+  # Act
+  tool status graph compact
+
+  # Assert
+  [[ "${output}" == "##-" ]]
+}
+
+@test "battery - a form the status command does not know prints the full form" {
+  # Arrange
+  sampled 55
+  option percentage_label 'bat:'
+
+  # Act
+  tool status percentage wide
+
+  # Assert
+  [[ "${output}" == "bat: 55%" ]]
+}
+
 @test "battery - the alert icon shows while discharging at a low or critical charge" {
   # Arrange
   option low_icon "L"

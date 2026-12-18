@@ -62,6 +62,21 @@ host_walk() {
   [[ "${output}" == "250|150|90|" ]]
 }
 
+@test "entrypoint - a client draws the label at full width, drops it in the medium form and shortens the time at compact width" {
+  # Arrange
+  tmux set-option -g @battery_revamped_percentage_label B
+  tmux set-option -g @battery_revamped_medium 'percentage remain'
+  tmux set-option -g @battery_revamped_compact 'percentage remain'
+  tmux set-option -g status-right '[#{battery_percentage}][#{battery_remain}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[B 77%][3:10]' 150 '[77%][3:10]' 90 '[77%][3h]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
+}
+
 @test "entrypoint - loading twice changes nothing" {
   # Arrange
   local before after
@@ -92,6 +107,7 @@ host_walk() {
 
 @test "entrypoint - in the nerd set a label set to nothing on a real server means the default, so every metric keeps its glyph" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @battery_revamped_icons nerd
   tmux set-option -g @battery_revamped_percentage_label ''
   tmux set-option -g status-right '#{battery_percentage} end'
@@ -105,6 +121,7 @@ host_walk() {
 
 @test "entrypoint - a format given in the environment reaches the status job with its percent signs whole" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-environment -g BATTERY_REVAMPED_PERCENTAGE_FORMAT 'charge %s%%'
   tmux set-option -g status-right '#{battery_percentage} end'
 
@@ -117,6 +134,7 @@ host_walk() {
 
 @test "entrypoint - a checkout whose path holds a space, a quote, a hash and a percent sign loads, shows the charge and takes its key" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/battery-revamped.tmux" "${copy}/"
@@ -193,6 +211,7 @@ host_walk() {
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @battery_revamped_render options
   tmux set-option -g status-right $'a\n#{battery_percentage} \\n\nb'
 

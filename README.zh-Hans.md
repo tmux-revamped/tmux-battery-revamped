@@ -159,7 +159,7 @@ set -g @battery_revamped_fixed_width 'on'
 
 ### 状态栏宽度
 
-较窄的客户端只保留表示主要数值的占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@battery_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@battery_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
+较窄的客户端先绘制较短的形式，再隐藏占位符，所以拥挤的状态栏也能放得下，就像网页适配手机、平板和桌面一样。中等形式省去标签和填充；紧凑形式还把剩余时间和估算缩成小时数（例如 `2h`，不足一小时为 `<1h`），把电源缩成首字母，把功率缩成数值加 `W`，把图表和迷你折线缩成五个点。tmux 在绘制时为每个客户端选择形式，所以不会启动任何进程。客户端比共享选项 `@revamped_breakpoints`（默认 `120 200`）中较大的宽度窄时，只显示 `@battery_revamped_medium` 列出的占位符；比较小的宽度窄时，只显示 `@battery_revamped_compact` 列出的占位符。`all` 保留全部，`off` 一个也不保留，把 `@revamped_breakpoints` 设为 `off` 则在任何宽度下都显示全部占位符。
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -189,7 +189,7 @@ set -g @battery_revamped_compact 'percentage color_fg'
 | :----- | :----- |
 | `battery-revamped apply` | 立即绑定弹窗按键并填充占位符；tmux 加载插件时由入口脚本运行 |
 | `battery-revamped list` | 输出 `apply` 会发送的每条命令，不做任何更改；`--json` 输出一个对象 |
-| `battery-revamped status NAME` | 输出一个占位符，例如 `percentage`、`remain` 或 `graph`；状态栏运行它；不是占位符的名称不输出任何内容 |
+| `battery-revamped status NAME [FORM]` | 输出一个占位符，例如 `percentage`、`remain` 或 `graph`，给出 `medium` 或 `compact` 时输出该形式；状态栏运行它；不是占位符的名称不输出任何内容 |
 | `battery-revamped refresh` | 立即读取电池并说明当前情况 |
 | `battery-revamped card` | 输出已保存的读数，每个数值一行；没有保存任何读数时先读取电池 |
 | `battery-revamped popup` | 在 tmux 弹窗中打开卡片；弹窗按键运行它 |

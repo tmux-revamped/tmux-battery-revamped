@@ -159,7 +159,7 @@ set -g @battery_revamped_fixed_width 'on'
 
 ### Status width
 
-A narrow client keeps only the placeholders that carry the main figure, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@battery_revamped_medium` names; below the lower one, only those `@battery_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form a placeholder drops its label and padding; in the compact form a remaining time or estimate also drops to its hours, such as `2h` or `<1h`, a power source to its first letter, the watts to the figure and `W`, and a graph or sparkline to five points. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@battery_revamped_medium` names; below the lower one, only those `@battery_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width.
 
 ```tmux
 set -g @revamped_breakpoints '100 180'
@@ -189,7 +189,7 @@ Each value goes in a style, such as `set -g @battery_revamped_charge_tier1_fg_co
 | :----- | :----- |
 | `battery-revamped apply` | Binds the popup key and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `battery-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
-| `battery-revamped status NAME` | Prints one placeholder, such as `percentage`, `remain` or `graph`; the status line runs it; a name that is no placeholder prints nothing |
+| `battery-revamped status NAME [FORM]` | Prints one placeholder, such as `percentage`, `remain` or `graph`, in its `medium` or `compact` form when one is given; the status line runs it; a name that is no placeholder prints nothing |
 | `battery-revamped refresh` | Reads the battery now and says where it stands |
 | `battery-revamped card` | Prints the stored reading, or reads the battery first when nothing is stored, one row per figure |
 | `battery-revamped popup` | Opens the card in a tmux popup; the popup key runs it |

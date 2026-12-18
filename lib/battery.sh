@@ -915,6 +915,58 @@ battery_revamped_hidden() {
   [ "${BATTERY_REVAMPED_S_status}" != discharging ]
 }
 
+battery_revamped_compact_hours() {
+  battery_revamped_compact_hours_text="${1%%:*}"
+  while [ "${battery_revamped_compact_hours_text#0}" != "${battery_revamped_compact_hours_text}" ]; do
+    battery_revamped_compact_hours_text="${battery_revamped_compact_hours_text#0}"
+  done
+  BATTERY_REVAMPED_OUT="<1h"
+  [ -z "${battery_revamped_compact_hours_text}" ] || BATTERY_REVAMPED_OUT="${battery_revamped_compact_hours_text}h"
+}
+
+battery_revamped_compact_graph() {
+  battery_revamped_compact_graph_keep="${BATTERY_REVAMPED_S_graph_width}"
+  battery_revamped_number "${BATTERY_REVAMPED_S_graph_width}" "${BATTERY_REVAMPED_DEFAULT_GRAPH}"
+  BATTERY_REVAMPED_S_graph_width="${BATTERY_REVAMPED_COMPACT_GRAPH}"
+  [ "${BATTERY_REVAMPED_NUMBER}" -ge "${BATTERY_REVAMPED_COMPACT_GRAPH}" ] || BATTERY_REVAMPED_S_graph_width="${BATTERY_REVAMPED_NUMBER}"
+  battery_revamped_value_graph
+  BATTERY_REVAMPED_S_graph_width="${battery_revamped_compact_graph_keep}"
+}
+
+battery_revamped_compact_sparkline() {
+  battery_revamped_compact_sparkline_keep="${BATTERY_REVAMPED_S_history}"
+  battery_revamped_compact_sparkline_count=0
+  battery_revamped_compact_sparkline_rest="${BATTERY_REVAMPED_S_history}"
+  while [ -n "${battery_revamped_compact_sparkline_rest}" ]; do
+    battery_revamped_compact_sparkline_item="${battery_revamped_compact_sparkline_rest%%,*}"
+    battery_revamped_compact_sparkline_rest="${battery_revamped_compact_sparkline_rest#"${battery_revamped_compact_sparkline_item}"}"
+    battery_revamped_compact_sparkline_rest="${battery_revamped_compact_sparkline_rest#,}"
+    battery_revamped_compact_sparkline_count=$((battery_revamped_compact_sparkline_count + 1))
+  done
+  battery_revamped_compact_sparkline_rest="${BATTERY_REVAMPED_S_history}"
+  while [ "${battery_revamped_compact_sparkline_count}" -gt "${BATTERY_REVAMPED_COMPACT_GRAPH}" ]; do
+    battery_revamped_compact_sparkline_item="${battery_revamped_compact_sparkline_rest%%,*}"
+    battery_revamped_compact_sparkline_rest="${battery_revamped_compact_sparkline_rest#"${battery_revamped_compact_sparkline_item}"}"
+    battery_revamped_compact_sparkline_rest="${battery_revamped_compact_sparkline_rest#,}"
+    battery_revamped_compact_sparkline_count=$((battery_revamped_compact_sparkline_count - 1))
+  done
+  BATTERY_REVAMPED_S_history="${battery_revamped_compact_sparkline_rest}"
+  battery_revamped_value_sparkline
+  BATTERY_REVAMPED_S_history="${battery_revamped_compact_sparkline_keep}"
+}
+
+battery_revamped_compact() {
+  case "$1" in
+  remain) battery_revamped_compact_hours "${BATTERY_REVAMPED_S_remain}" ;;
+  estimate) battery_revamped_compact_hours "${battery_revamped_value_estimate_time}" ;;
+  power_source) BATTERY_REVAMPED_OUT="${BATTERY_REVAMPED_OUT%"${BATTERY_REVAMPED_OUT#?}"}" ;;
+  charging_watts) BATTERY_REVAMPED_OUT="${BATTERY_REVAMPED_S_watts}W" ;;
+  graph) battery_revamped_compact_graph ;;
+  sparkline) battery_revamped_compact_sparkline ;;
+  *) : ;;
+  esac
+}
+
 battery_revamped_output() {
   BATTERY_REVAMPED_OUT=""
   ! battery_revamped_hidden || return 0
@@ -925,6 +977,14 @@ battery_revamped_output() {
   *) return 0 ;;
   esac
   [ -n "${BATTERY_REVAMPED_OUT}" ] || return 0
+  case "${BATTERY_REVAMPED_FORM}" in
+  medium) return 0 ;;
+  compact)
+    battery_revamped_compact "$1"
+    return 0
+    ;;
+  *) : ;;
+  esac
   battery_revamped_own "$1"
   battery_revamped_pad
   battery_revamped_label
@@ -937,6 +997,10 @@ battery_revamped_show() {
 }
 
 battery_revamped_status() {
+  case "${2:-}" in
+  medium | compact) BATTERY_REVAMPED_FORM="$2" ;;
+  *) BATTERY_REVAMPED_FORM=full ;;
+  esac
   battery_revamped_load || return
   battery_revamped_now
   battery_revamped_limit
@@ -944,6 +1008,21 @@ battery_revamped_status() {
     revamped_cache_refresh_if_stale percent "${BATTERY_REVAMPED_LIMIT}" battery_revamped_refresh || :
   fi
   battery_revamped_show "$1"
+}
+
+battery_revamped_publish_forms() {
+  BATTERY_REVAMPED_FORM=full
+  battery_revamped_output "$1"
+  revamped_publish_add "@battery_revamped_out_$1" "${BATTERY_REVAMPED_OUT}"
+  case " ${BATTERY_REVAMPED_SHORT} " in
+  *" $1 "*) : ;;
+  *) return 0 ;;
+  esac
+  for BATTERY_REVAMPED_FORM in medium compact; do
+    battery_revamped_output "$1"
+    revamped_publish_add "@battery_revamped_out_$1_${BATTERY_REVAMPED_FORM}" "${BATTERY_REVAMPED_OUT}"
+  done
+  BATTERY_REVAMPED_FORM=full
 }
 
 battery_revamped_publish() {
@@ -955,8 +1034,7 @@ battery_revamped_publish() {
     battery_revamped_publish_rest="${battery_revamped_publish_rest#"${battery_revamped_publish_metric}"}"
     battery_revamped_publish_rest="${battery_revamped_publish_rest# }"
     [ -n "${battery_revamped_publish_metric}" ] || continue
-    battery_revamped_output "${battery_revamped_publish_metric}"
-    revamped_publish_add "@battery_revamped_out_${battery_revamped_publish_metric}" "${BATTERY_REVAMPED_OUT}"
+    battery_revamped_publish_forms "${battery_revamped_publish_metric}"
   done
   revamped_publish_commit || :
 }
@@ -997,10 +1075,10 @@ battery_revamped_plan_keys() {
 battery_revamped_replaced() {
   revamped_publish_breakpoints "${BATTERY_REVAMPED_S_breakpoints}"
   if [ "${BATTERY_REVAMPED_S_render}" = options ]; then
-    revamped_publish_placeholders "$1" '#{battery_' "${BATTERY_REVAMPED_METRICS}" '#{E:@battery_revamped_out_' '}' "${BATTERY_REVAMPED_S_medium}" "${BATTERY_REVAMPED_S_compact}"
+    revamped_publish_placeholders "$1" '#{battery_' "${BATTERY_REVAMPED_METRICS}" '#{E:@battery_revamped_out_' '}' "${BATTERY_REVAMPED_S_medium}" "${BATTERY_REVAMPED_S_compact}" "${BATTERY_REVAMPED_SHORT}" '_'
     return
   fi
-  revamped_publish_placeholders "$1" '#{battery_' "${BATTERY_REVAMPED_METRICS}" "#(${BATTERY_REVAMPED_JOB} status " ')' "${BATTERY_REVAMPED_S_medium}" "${BATTERY_REVAMPED_S_compact}"
+  revamped_publish_placeholders "$1" '#{battery_' "${BATTERY_REVAMPED_METRICS}" "#(${BATTERY_REVAMPED_JOB} status " ')' "${BATTERY_REVAMPED_S_medium}" "${BATTERY_REVAMPED_S_compact}" "${BATTERY_REVAMPED_SHORT}" ' '
 }
 
 battery_revamped_used() {
