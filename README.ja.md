@@ -429,7 +429,7 @@ tmux がプラグインを読み込むとき、[`battery-revamped.tmux`](battery
 
 | システム | 状態 |
 | :----- | :----- |
-| macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で動作します |
+| macOS | Apple Silicon の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で動作します |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で動作します |
 
 ## 開発
