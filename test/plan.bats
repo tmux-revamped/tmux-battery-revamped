@@ -318,6 +318,23 @@ settled() {
   holds out_remain_compact "3h"
 }
 
+@test "plan - the daemon publishes a placeholder without short forms in its full form only" {
+  # Arrange
+  acpi_battery 64
+  option published "color_fg"
+  option status_discharging_fg_color df
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_color_fg "df"
+  run sent '@battery_revamped_out_color_fg_'
+  [[ "${output}" == "0" ]]
+}
+
 @test "plan - the daemon ends when another process owns the ticker" {
   # Arrange
   acpi_battery 64
