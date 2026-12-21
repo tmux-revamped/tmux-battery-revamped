@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.1.0](https://github.com/tmux-revamped/tmux-battery-revamped/compare/v3.0.2...v3.1.0) (2026-12-21)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([8f7ccef](https://github.com/tmux-revamped/tmux-battery-revamped/commit/8f7ccef63133fe6a6304a1f4eea9f95a68e5d4f4))
+* offer no file after a fish option's value ([287e6d7](https://github.com/tmux-revamped/tmux-battery-revamped/commit/287e6d7f1f6fa4c111d6f2cd09e1b72bb1c4fe9f))
+
+### Features
+
+* draw shorter battery forms on narrow clients ([6b1ad00](https://github.com/tmux-revamped/tmux-battery-revamped/commit/6b1ad00c022e5529d45e9fd9be4d545ba2657523))
+* drop detail placeholders on narrow clients ([0fb0bc4](https://github.com/tmux-revamped/tmux-battery-revamped/commit/0fb0bc4a9799d362a5fd3ec1128a1963746365b3))
+
 ## [3.0.2](https://github.com/tmux-revamped/tmux-battery-revamped/compare/v3.0.1...v3.0.2) (2026-11-30)
 
 ### Bug Fixes
